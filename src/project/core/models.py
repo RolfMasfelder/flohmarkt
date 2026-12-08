@@ -142,6 +142,21 @@ class Artikel(models.Model):
     titel = models.CharField(max_length=150)
     beschreibung = models.TextField()
 
+    # Externe Identifikation für die Jobs-API (REST v1, socialmedia-Client):
+    # wird beim ersten ``save()`` automatisch vergeben, Format ``FLOH-<PK>``.
+    sku = models.CharField(
+        max_length=20,
+        unique=True,
+        blank=True,
+        editable=False,
+        help_text="Eindeutige Artikelnummer, Automatik (FLOH-XXXXXX).",
+    )
+    ort = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Freies Text-Feld, z. B. 'Münster' (Schnittstellenfeld 'ort').",
+    )
+
     kategorie = models.ForeignKey(
         Kategorie,
         on_delete=models.SET_NULL,
@@ -185,8 +200,16 @@ class Artikel(models.Model):
         verbose_name = "Artikel"
         verbose_name_plural = "Artikel"
 
+    def save(self, *args, **kwargs) -> None:
+        is_neu = self.pk is None
+        super().save(*args, **kwargs)
+        # Beim Erstspeichern: PK ist jetzt gesetzt → SKU deterministisch finalisieren.
+        if is_neu and not self.sku:
+            self.sku = f"FLOH-{self.pk:06d}"
+            Artikel.objects.filter(pk=self.pk).update(sku=self.sku)
+
     def __str__(self) -> str:
-        return f"{self.titel} — {self.preis:,.2f} €"
+        return f"{self.sku or self.pk} — {self.titel} ({self.preis:,.2f} €)"
 
     def get_absolute_url(self) -> str:
         from django.urls import reverse
@@ -349,3 +372,114 @@ class PlatformStatus(models.Model):
             self.status = PlattformStatusStatus.FEHLGESCHLAGEN
             self.letzte_fehlermeldung = msg
         self.save(update_fields=["letzte_sync", "status", "letzte_fehlermeldung", "updated_at"])
+
+
+# ---------------------------------------------------------------------------
+# Jobs-API (REST v1) — Job + JobPost
+# ---------------------------------------------------------------------------
+class JobAufgabe(models.TextChoices):
+    PROMOTE = "promote", "Promote"
+    UNPROMOTE = "unpromote", "Unpromote"
+
+
+class JobStatus(models.TextChoices):
+    WARTEND = "wartend", "Wartend"
+    ANGEMELDET = "angemeldet", "Angemeldet"
+    VOLLZOGEN = "vollzogen", "Vollzogen"
+    FEHLGESCHLAGEN = "fehlgeschlagen", "Fehlgeschlagen"
+    ZURUECKGEZOGEN = "zurückgezogen", "Zurückgezogen"
+
+
+class JobPostStatus(models.TextChoices):
+    OK = "ok", "OK"
+    FEHLGESCHLAGEN = "fehlgeschlagen", "Fehlgeschlagen"
+    ENTFERNT = "entfernt", "Entfernt"
+
+
+class Job(models.Model):
+    """Ein promote/unpromote-Auftrag aus der Warteschlange (Jobs-API v1).
+
+    Zyklus: ``wartend`` → (claim) → ``angemeldet`` → (PATCH) →
+    ``vollzogen`` | ``fehlgeschlagen`` | ``zurückgezogen``.
+    Abgelaufene Leases (``ablauf_zeit`` < jetzt ∧ ``angemeldet``) werden
+    lazy beim nächsten GET/claim auf ``wartend`` zurückgesetzt.
+    """
+
+    aufgabe = models.CharField(max_length=20, choices=JobAufgabe.choices)
+    artikel = models.ForeignKey(
+        Artikel,
+        on_delete=models.PROTECT,
+        related_name="jobs",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=JobStatus.choices,
+        default=JobStatus.WARTEND,
+    )
+    idempotenz_schluessel = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        unique=True,
+        help_text="Optioneller Idempotenz-Schlüssel; Kollision → 409.",
+    )
+    angemeldet_am = models.DateTimeField(null=True, blank=True)
+    ablauf_zeit = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Lease-Deadline (UTC). Null = kein aktives Lease.",
+    )
+    fehlermeldung = models.TextField(blank=True)
+
+    erstellt_am = models.DateTimeField(auto_now_add=True)
+    geaendert_am = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["erstellt_am"]
+        verbose_name = "Job"
+        verbose_name_plural = "Jobs"
+
+    def __str__(self) -> str:
+        return f"Job {self.pk} [{self.aufgabe}] {self.artikel_id} ({self.status})"
+
+    @property
+    def ist_lease_abgelaufen(self) -> bool:
+        return (
+            self.status == JobStatus.ANGEMELDET
+            and self.ablauf_zeit is not None
+            and timezone.now() >= self.ablauf_zeit
+        )
+
+
+class JobPost(models.Model):
+    """Ein einzelnes (gemeldetes) Posting eines Jobs auf einer Plattform/Account.
+
+    ``plattform``/``account_handle``/``post_id``/``url`` werden vom
+    socialmedia-Client per PATCH gemeldet; flohmarkt persistiert sie.
+    """
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="posts")
+    plattform = models.CharField(max_length=50)
+    account_handle = models.CharField(max_length=255)
+    post_id = models.CharField(max_length=255)
+    url = models.URLField(max_length=500)
+    status = models.CharField(
+        max_length=20,
+        choices=JobPostStatus.choices,
+        default=JobPostStatus.OK,
+    )
+    erstellt_am = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["erstellt_am"]
+        verbose_name = "Job-Post"
+        verbose_name_plural = "Job-Posts"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job", "plattform", "account_handle", "post_id"],
+                name="ein_post_pro_job_plattform_account",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Post {self.post_id} ({self.plattform}) → {self.status}"

@@ -1,3 +1,5 @@
 {% extends "base.html" %}
 {% block title %}{{ artikel.titel }} — Flohmarkt{% endblock %}
+{% block content %}
 {% include "core/artikel_form.html" with title="Artikel bearbeiten" submit_label="Speichern" %}
+{% endblock %}
