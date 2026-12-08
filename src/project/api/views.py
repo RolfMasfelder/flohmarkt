@@ -106,8 +106,9 @@ class HealthzView(APIView):
     permission_classes = []
     serializer_class = None  # explizit: keine Serialisierung → kein Schema-Error
 
-    @extend_schema(responses=_HEALTHZ_RESPONSE, summary="Liveness-Check (ohne Auth, ohne DB).",
-                   operation_id="healthz")
+    @extend_schema(
+        responses=_HEALTHZ_RESPONSE, summary="Liveness-Check (ohne Auth, ohne DB).", operation_id="healthz"
+    )
     def get(self, request, *args, **kwargs):
         return JsonResponse({"status": "ok"})
 

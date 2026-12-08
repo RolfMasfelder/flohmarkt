@@ -90,4 +90,8 @@ class ApiTokenOpenAPIExtension(OpenApiAuthenticationExtension):
     name = "ApiToken"
 
     def get_security_definition(self, auto_schema):
-        return {"type": "http", "scheme": "bearer", "description": "Shared-Secret-API-Token (Env: FLOHMARKT_API_TOKEN)."}
+        return {
+            "type": "http",
+            "scheme": "bearer",
+            "description": "Shared-Secret-API-Token (Env: FLOHMARKT_API_TOKEN).",
+        }
