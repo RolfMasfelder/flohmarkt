@@ -1,0 +1,1215 @@
+openapi: 3.0.3
+info:
+  title: Flohmarkt API
+  version: 1.0.0
+  description: REST-API der zentralen Artikelverwaltung (Multi-Plattform).
+paths:
+  /api/artikel/:
+    get:
+      operationId: artikel_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Anzahl der pro Seite zurückzugebenden Ergebnisse.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: Der initiale Index, von dem die Ergebnisse zurückgegeben werden
+          sollen.
+        schema:
+          type: integer
+      tags:
+      - artikel
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedArtikelList'
+          description: ''
+    post:
+      operationId: artikel_create
+      tags:
+      - artikel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtikelInput'
+          description: ''
+  /api/artikel/{id}/:
+    get:
+      operationId: artikel_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der Artikel identifiziert.
+        required: true
+      tags:
+      - artikel
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artikel'
+          description: ''
+    put:
+      operationId: artikel_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der Artikel identifiziert.
+        required: true
+      tags:
+      - artikel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ArtikelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtikelInput'
+          description: ''
+    patch:
+      operationId: artikel_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der Artikel identifiziert.
+        required: true
+      tags:
+      - artikel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedArtikelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedArtikelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedArtikelInput'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtikelInput'
+          description: ''
+    delete:
+      operationId: artikel_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der Artikel identifiziert.
+        required: true
+      tags:
+      - artikel
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/healthz/:
+    get:
+      operationId: healthz
+      description: Liveness-Check für Container-Probes (Docker HEALTHCHECK, k8s) —
+        ohne DB-Zugriff.
+      summary: Liveness-Check (ohne Auth, ohne DB).
+      tags:
+      - healthz
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Healthz'
+          description: ''
+  /api/plattformen/:
+    get:
+      operationId: plattformen_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Anzahl der pro Seite zurückzugebenden Ergebnisse.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: Der initiale Index, von dem die Ergebnisse zurückgegeben werden
+          sollen.
+        schema:
+          type: integer
+      tags:
+      - plattformen
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlattformList'
+          description: ''
+  /api/plattformen/{id}/:
+    get:
+      operationId: plattformen_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der Plattform identifiziert.
+        required: true
+      tags:
+      - plattformen
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plattform'
+          description: ''
+  /api/pp-options/:
+    get:
+      operationId: pp_options_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Anzahl der pro Seite zurückzugebenden Ergebnisse.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: Der initiale Index, von dem die Ergebnisse zurückgegeben werden
+          sollen.
+        schema:
+          type: integer
+      tags:
+      - pp-options
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPPOptionList'
+          description: ''
+  /api/pp-options/{id}/:
+    get:
+      operationId: pp_options_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Ein eindeutiger Ganzzahl-Wert, der P&P-Option identifiziert.
+        required: true
+      tags:
+      - pp-options
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PPOption'
+          description: ''
+  /api/v1/artikel/:
+    get:
+      operationId: artikel_listen
+      description: |-
+        ``GET /api/v1/artikel/`` — Katalog als Fallback/Dry-Run (API-JOBS §3).
+
+        - ``?status=verfuegbar|verkauft``: Filter über das abgeleitete Statusfeld
+          (Q5: verkauft-Flag ODER rest=0 → ``verkauft``); ungültiger Wert → 400.
+        - ``?limit=N``: max. Ergebnisse (positive Ganzzahl; ungültig → 400).
+        - Ausgabe: ``{count, results[]}`` mit ``V1ArtikelSerializer`` (wie beim
+          Job-Detail), Bearer-Token Pflicht, RFC 9457-Fehler.
+
+        T5.6 — fertig (2026-12-07).
+      summary: Artikel-Katalog auflisten (optional gefiltert, limitiert).
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Maximale Anzahl der zurückgegebenen Einträge.
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: 'Statusfilter: ``verfuegbar`` oder ``verkauft`` (Q5).'
+      tags:
+      - v1
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1ArtikelListe'
+          description: ''
+  /api/v1/artikel/{sku}/:
+    get:
+      operationId: artikel_detail
+      description: |-
+        ``GET /api/v1/artikel/{sku}/`` — Einzelartikel nach SKU (API-JOBS §3).
+
+        Unbekannte SKU → 404; Bearer-Token Pflicht. T5.6 — fertig (2026-12-07).
+      summary: Einzelartikel nach SKU abrufen.
+      parameters:
+      - in: path
+        name: sku
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1Artikel'
+          description: ''
+  /api/v1/jobs/:
+    get:
+      operationId: jobs_listen
+      description: |-
+        ``GET /api/v1/jobs/`` (Warteschlange) **und**
+        ``POST /api/v1/jobs/`` (Job anstellen) in einer View — dieselbe URL,
+        zwei HTTP-Methoden.
+
+        - GET: alle Jobs, optional ``?status=…``-Filter; abgelaufene Leases
+          werden lazy auf ``wartend`` zurückgesetzt, **bevor** der Filter
+          angewendet wird (sonst zählt ein expired-Lease-Job doppelt).
+        - POST: ``status=wartend``, optional ``idempotenz_schluessel``
+          (Kollision → 409, Q8); unbekannte SKU → 422.
+
+        T5.1 + T5.2 — fertig (2026-12-02).
+      summary: Jobs auflisten (Warteschlange).
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Optionaler Statusfilter (z. B. wartend, angemeldet).
+      tags:
+      - v1
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1JobListe'
+          description: ''
+    post:
+      operationId: job_anstellen
+      description: |-
+        ``GET /api/v1/jobs/`` (Warteschlange) **und**
+        ``POST /api/v1/jobs/`` (Job anstellen) in einer View — dieselbe URL,
+        zwei HTTP-Methoden.
+
+        - GET: alle Jobs, optional ``?status=…``-Filter; abgelaufene Leases
+          werden lazy auf ``wartend`` zurückgesetzt, **bevor** der Filter
+          angewendet wird (sonst zählt ein expired-Lease-Job doppelt).
+        - POST: ``status=wartend``, optional ``idempotenz_schluessel``
+          (Kollision → 409, Q8); unbekannte SKU → 422.
+
+        T5.1 + T5.2 — fertig (2026-12-02).
+      summary: Job anstellen (Warteschlange).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/V1JobAnstellen'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/V1JobAnstellen'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/V1JobAnstellen'
+        required: true
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1JobListe'
+          description: ''
+  /api/v1/jobs/{job_id}/:
+    get:
+      operationId: job_detail
+      description: |-
+        ``GET /api/v1/jobs/{job_id}/`` (Job-Detail) **und**
+        ``PATCH /api/v1/jobs/{job_id}/`` (Ergebnis melden) in einer View —
+        dieselbe URL, zwei HTTP-Methoden.
+
+        - GET: 404 bei unbekannter id; abgelaufene Leases werden lazy auf
+          ``wartend`` zurückgesetzt.
+        - PATCH: ``status=vollzogen`` + optional ``posts[]``;
+          ``status=fehlgeschlagen`` verlangt ``fehlermeldung``; nur aus
+          ``angemeldet`` (sonst 409); abgelaufene Lease ⇒ 409, denn der
+          Claim gilt als verloren.
+
+        T5.4 + T5.5 — fertig (2026-12-02).
+      summary: Job-Detail abrufen.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1Job'
+          description: ''
+    patch:
+      operationId: job_ergebnis_melden
+      description: |-
+        ``GET /api/v1/jobs/{job_id}/`` (Job-Detail) **und**
+        ``PATCH /api/v1/jobs/{job_id}/`` (Ergebnis melden) in einer View —
+        dieselbe URL, zwei HTTP-Methoden.
+
+        - GET: 404 bei unbekannter id; abgelaufene Leases werden lazy auf
+          ``wartend`` zurückgesetzt.
+        - PATCH: ``status=vollzogen`` + optional ``posts[]``;
+          ``status=fehlgeschlagen`` verlangt ``fehlermeldung``; nur aus
+          ``angemeldet`` (sonst 409); abgelaufene Lease ⇒ 409, denn der
+          Claim gilt als verloren.
+
+        T5.4 + T5.5 — fertig (2026-12-02).
+      summary: Ergebnis für einen angemeldeten Job melden.
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedV1JobErgebnisMelden'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedV1JobErgebnisMelden'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedV1JobErgebnisMelden'
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1Job'
+          description: ''
+  /api/v1/jobs/{job_id}/claim/:
+    post:
+      operationId: job_claim
+      description: |-
+        ``POST /api/v1/jobs/{job_id}/claim/`` — atomares Claimen: setzt
+        ``angemeldet`` + ``angemeldet_am`` + ``ablauf_zeit (=jetzt + 10 min)``;
+        404 / 409 (nicht claimbar). T5.3 — fertig (2026-12-02).
+      summary: Job claimen (angemeldet + 10-min-Lease).
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - ApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1Job'
+          description: ''
+components:
+  schemas:
+    Artikel:
+      type: object
+      description: Read-Only-Darstellung (mit Bildern, Status und abgeleiteten Feldern).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titel:
+          type: string
+          maxLength: 150
+        beschreibung:
+          type: string
+        kategorie:
+          type: integer
+          nullable: true
+        kategorie_name:
+          type: string
+          nullable: true
+          readOnly: true
+        zustand:
+          $ref: '#/components/schemas/ZustandEnum'
+        preis:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        pp_option:
+          type: integer
+          nullable: true
+          description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
+        pp_bezeichnung:
+          type: string
+          nullable: true
+          readOnly: true
+        pp_kosten:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        anzahl_verfügbar:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Wie viele identische Exemplare sind verfügbar (z. B. ein Motiv,
+            5x Teller).
+        anzahl_verkauft:
+          type: integer
+          readOnly: true
+          description: Count der verkauften Exemplare.
+        rest_verfügbar:
+          type: integer
+          readOnly: true
+        verkauft:
+          type: boolean
+          readOnly: true
+          description: 'Schnell-Flag: alles ist weg.'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bild'
+          readOnly: true
+        plattformstatus:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformStatus'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - anzahl_verkauft
+      - beschreibung
+      - created_at
+      - id
+      - images
+      - kategorie_name
+      - plattformstatus
+      - pp_bezeichnung
+      - pp_kosten
+      - preis
+      - rest_verfügbar
+      - titel
+      - updated_at
+      - verkauft
+    ArtikelInput:
+      type: object
+      description: |-
+        Schmale Eingabe für Create/Update — nur die wählbaren Basisfelder.
+
+        Bilder & Plattformstatus werden über eigene Endpunkte gepflegt.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titel:
+          type: string
+          maxLength: 150
+        beschreibung:
+          type: string
+        kategorie:
+          type: integer
+          nullable: true
+        zustand:
+          $ref: '#/components/schemas/ZustandEnum'
+        preis:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        pp_option:
+          type: integer
+          nullable: true
+          description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
+        anzahl_verfügbar:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Wie viele identische Exemplare sind verfügbar (z. B. ein Motiv,
+            5x Teller).
+        anzahl_verkauft:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Count der verkauften Exemplare.
+        verkauft:
+          type: boolean
+          description: 'Schnell-Flag: alles ist weg.'
+      required:
+      - beschreibung
+      - id
+      - preis
+      - titel
+    AufgabeEnum:
+      enum:
+      - promote
+      - unpromote
+      type: string
+      description: |-
+        * `promote` - Promote
+        * `unpromote` - Unpromote
+    Bild:
+      type: object
+      description: 'Read-Only-Darstellung: Pfad (upload) ODER Symbol-Bez (symbol).'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        pfad:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Relativ zu settings.FLOHMARKT_IMAGE_ROOT (nur bei source=upload).
+        symbol:
+          type: integer
+          readOnly: true
+          nullable: true
+        symbol_detail:
+          allOf:
+          - $ref: '#/components/schemas/BildSymbol'
+          readOnly: true
+        alt_text:
+          type: string
+          readOnly: true
+        position:
+          type: integer
+          readOnly: true
+          description: Reihenfolge im Artikel.
+        is_primary:
+          type: boolean
+          readOnly: true
+          description: Cover-/Primärbild des Artikels.
+      required:
+      - alt_text
+      - id
+      - is_primary
+      - pfad
+      - position
+      - source
+      - symbol
+      - symbol_detail
+    BildSymbol:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        bezeichnung:
+          type: string
+          maxLength: 120
+        beschreibung:
+          type: string
+      required:
+      - bezeichnung
+      - id
+    Healthz:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    PPOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        bezeichnung:
+          type: string
+          maxLength: 120
+        kosten:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        beschreibung:
+          type: string
+        is_default:
+          type: boolean
+          readOnly: true
+          description: Genau eine Option trägt True.
+      required:
+      - bezeichnung
+      - id
+      - is_default
+    PaginatedArtikelList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artikel'
+    PaginatedPPOptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PPOption'
+    PaginatedPlattformList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plattform'
+    PatchedArtikelInput:
+      type: object
+      description: |-
+        Schmale Eingabe für Create/Update — nur die wählbaren Basisfelder.
+
+        Bilder & Plattformstatus werden über eigene Endpunkte gepflegt.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titel:
+          type: string
+          maxLength: 150
+        beschreibung:
+          type: string
+        kategorie:
+          type: integer
+          nullable: true
+        zustand:
+          $ref: '#/components/schemas/ZustandEnum'
+        preis:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        pp_option:
+          type: integer
+          nullable: true
+          description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
+        anzahl_verfügbar:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Wie viele identische Exemplare sind verfügbar (z. B. ein Motiv,
+            5x Teller).
+        anzahl_verkauft:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Count der verkauften Exemplare.
+        verkauft:
+          type: boolean
+          description: 'Schnell-Flag: alles ist weg.'
+    PatchedV1JobErgebnisMelden:
+      type: object
+      description: |-
+        ``PATCH /api/v1/jobs/{id}/`` — Ergebnis melden (§3).
+
+        ``vollzogen`` + ``posts[]`` (optional; Duplikat-Posts → 409 beim Speichern,
+        UniqueConstraint ``ein_post_pro_job_plattform_account``).
+        ``fehlgeschlagen`` ⇒ ``fehlermeldung`` Pflicht.
+      properties:
+        status:
+          $ref: '#/components/schemas/V1JobErgebnisMeldenStatusEnum'
+        posts:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        fehlermeldung:
+          type: string
+          default: ''
+    PlatformStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        platform:
+          type: integer
+        platform_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/PlatformStatusStatusEnum'
+        externe_id:
+          type: string
+          nullable: true
+          maxLength: 255
+        letzte_sync:
+          type: string
+          format: date-time
+          nullable: true
+        letzte_fehlermeldung:
+          type: string
+      required:
+      - id
+      - platform
+      - platform_name
+    PlatformStatusStatusEnum:
+      enum:
+      - aktiv
+      - inaktiv
+      - gesperrt
+      - fehlgeschlagen
+      type: string
+      description: |-
+        * `aktiv` - Aktiv
+        * `inaktiv` - Inaktiv
+        * `gesperrt` - Gesperrt
+        * `fehlgeschlagen` - Fehlgeschlagen
+    Plattform:
+      type: object
+      description: Read-Only — Änderungen über den Admin (konfiguration ist vertraulich).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        adapter_slug:
+          type: string
+          readOnly: true
+          description: Python-Modul/Adapter, der diese Plattform bedient.
+        is_aktiv:
+          type: boolean
+          readOnly: true
+      required:
+      - adapter_slug
+      - id
+      - is_aktiv
+      - name
+    SourceEnum:
+      enum:
+      - upload
+      - symbol
+      type: string
+      description: |-
+        * `upload` - Upload
+        * `symbol` - Symbolbild
+    V1Artikel:
+      type: object
+      description: Artikel aus Sicht des socialmedia-Client (§4, deutsche Felder).
+      properties:
+        sku:
+          type: string
+          readOnly: true
+          description: Eindeutige Artikelnummer, Automatik (FLOH-XXXXXX).
+        titel:
+          type: string
+          readOnly: true
+        beschreibung:
+          type: string
+          readOnly: true
+        kategorie:
+          type: string
+          nullable: true
+          readOnly: true
+        zustand:
+          allOf:
+          - $ref: '#/components/schemas/ZustandEnum'
+          readOnly: true
+        preis:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        bilder:
+          type: array
+          items:
+            $ref: '#/components/schemas/V1Bild'
+          readOnly: true
+        ort:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        erstellt_am:
+          type: string
+          format: date-time
+          readOnly: true
+        geaendert_am:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - beschreibung
+      - bilder
+      - erstellt_am
+      - geaendert_am
+      - kategorie
+      - ort
+      - preis
+      - sku
+      - status
+      - titel
+      - zustand
+    V1ArtikelListe:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/V1Artikel'
+          readOnly: true
+      required:
+      - count
+      - results
+    V1Bild:
+      type: object
+      description: Ein Artikelbild als ``{url, content_type}`` (bytes/w/h verworfen,
+        §2).
+      properties:
+        url:
+          type: string
+          readOnly: true
+        content_type:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - content_type
+      - url
+    V1Job:
+      type: object
+      description: Job-Detail inkl. eingebetteten Artikel + Posts (§4).
+      properties:
+        job_id:
+          type: integer
+          readOnly: true
+        aufgabe:
+          allOf:
+          - $ref: '#/components/schemas/AufgabeEnum'
+          readOnly: true
+        artikel:
+          allOf:
+          - $ref: '#/components/schemas/V1Artikel'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/V1JobStatusEnum'
+          readOnly: true
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/V1JobPost'
+          readOnly: true
+        erstellt_am:
+          type: string
+          format: date-time
+          readOnly: true
+        angemeldet_am:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ablauf_zeit:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Lease-Deadline (UTC). Null = kein aktives Lease.
+        fehlermeldung:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - ablauf_zeit
+      - angemeldet_am
+      - artikel
+      - aufgabe
+      - erstellt_am
+      - fehlermeldung
+      - job_id
+      - posts
+      - status
+    V1JobAnstellen:
+      type: object
+      description: '``POST /api/v1/jobs/`` — Body-Validierung (§3).'
+      properties:
+        aufgabe:
+          $ref: '#/components/schemas/AufgabeEnum'
+        artikel_sku:
+          type: string
+          maxLength: 20
+        idempotenz_schluessel:
+          type: string
+          description: Optional; Kollision mit bestehendem Job → 409 (Q8).
+          maxLength: 255
+      required:
+      - artikel_sku
+      - aufgabe
+    V1JobErgebnisMeldenStatusEnum:
+      enum:
+      - vollzogen
+      - fehlgeschlagen
+      type: string
+      description: |-
+        * `vollzogen` - vollzogen
+        * `fehlgeschlagen` - fehlgeschlagen
+    V1JobListe:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/V1Job'
+          readOnly: true
+      required:
+      - count
+      - results
+    V1JobPost:
+      type: object
+      description: Ein gemeldeter Post eines Jobs (§4).
+      properties:
+        plattform:
+          type: string
+          readOnly: true
+        account_handle:
+          type: string
+          readOnly: true
+        post_id:
+          type: string
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/V1JobPostStatusEnum'
+          readOnly: true
+        erstellt_am:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - account_handle
+      - erstellt_am
+      - plattform
+      - post_id
+      - status
+      - url
+    V1JobPostStatusEnum:
+      enum:
+      - ok
+      - fehlgeschlagen
+      - entfernt
+      type: string
+      description: |-
+        * `ok` - OK
+        * `fehlgeschlagen` - Fehlgeschlagen
+        * `entfernt` - Entfernt
+    V1JobStatusEnum:
+      enum:
+      - wartend
+      - angemeldet
+      - vollzogen
+      - fehlgeschlagen
+      - zurückgezogen
+      type: string
+      description: |-
+        * `wartend` - Wartend
+        * `angemeldet` - Angemeldet
+        * `vollzogen` - Vollzogen
+        * `fehlgeschlagen` - Fehlgeschlagen
+        * `zurückgezogen` - Zurückgezogen
+    ZustandEnum:
+      enum:
+      - neu
+      - gebraucht
+      - defekt_funktional
+      - defekt
+      type: string
+      description: |-
+        * `neu` - Neu
+        * `gebraucht` - Gebraucht
+        * `defekt_funktional` - Defekt (funktional)
+        * `defekt` - Defekt
+  securitySchemes:
+    ApiToken:
+      type: http
+      scheme: bearer
+      description: 'Shared-Secret-API-Token (Env: FLOHMARKT_API_TOKEN).'
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

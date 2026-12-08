@@ -81,6 +81,8 @@ infra/postgres/certs/
 
 # Chat-/Agent-Ausgabedump (lokal, kein Repo-Inhalt)
 letzte_Ausgaben.txt
+chat_*.md
+
 
 # Laufzeit-Artefakte (getestet via git check-ignore)
 staticfiles/
