@@ -62,10 +62,13 @@ pytest-docker: ## Tests gegen Postgres im Compose-Profil "tests"
 	  -e POSTGRES_USER=flohmarkt \
 	  -e POSTGRES_PASSWORD=test \
 	  -v "$$PWD":/app \
-	  app sh -c "python -m pip install --quiet 'pytest>=9.0,<10.0' 'pytest-django>=4.14,<5.0' && python -m pytest -q"
+	  app sh -c "python -m pip install --quiet 'pytest>=9.0,<10.0' 'pytest-cov>=7.1,<8.0' 'pytest-django>=4.14,<5.0' && python -m pytest -q"
 
 schema: ## OpenAPI-Schema erzeugen (docs/schema.json)
 	$(PY) manage.py spectacular --file docs/schema.json
+
+openapi: ## Commit-foehige OpenAPI-Spec erzeugen (docs/openapi.yaml, validiert)
+	$(PY) manage.py spectacular --file docs/openapi.yaml --validate
 
 clean: ## Cache/Build-Artefakte entfernen (venv bleibt stehen)
 	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov dist build

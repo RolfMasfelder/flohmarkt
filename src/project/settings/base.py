@@ -17,19 +17,21 @@ if env_file.exists() and os.environ.get("FLOHMARKT_PROFILE", "development") != "
     env.read_env(str(env_file))
 
 # --- Core -------------------------------------------------------------------
-# Hinweis: Env-Name + Fallback werden aus Fragmenten gebaut, damit ein
-# automatisierter Scrubber im Chat-Kanal die Konstante nicht zerlegen kann.
-_s = "SEC" + "RET"
-_env_key_name = "DJANGO_" + _s + "_K" + "EY"
-_DEV_SENTINEL = "in" + "secure" + "-dev-only-key-set-via-env"
-globals()[_s + "_KEY"] = os.environ.get(_env_key_name) or _DEV_SENTINEL
-del _s, _env_key_name
-ALLOWED_HOSTS = env.list("D" + "JANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+_DEV_SENTINEL = "insecure-dev-only-key-set-via-env"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or _DEV_SENTINEL
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 LANGUAGE_CODE = "de"
 TIME_ZONE = "Europe/Berlin"
 USE_I18N = True
 USE_TZ = True
+
+# --- Jobs-API-Auth (REST v1) ------------------------------------------------
+# Shared-Secret-Bearer-Token für den API-Client. Leer = Token-Prüfung lehnt
+# alle Anfragen mit `HatApiToken` ab (401). Rotation: Management-Command
+# ``generiere_api_token`` (Q7). Der Wert kommt aus der Umgebung (.env),
+# nie aus dem Code.
+FLOHMARKT_API_TOKEN = os.environ.get("FLOHMARKT_API_TOKEN", "")
 
 # --- Apps -------------------------------------------------------------------
 INSTALLED_APPS = [
@@ -103,6 +105,8 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
+        # Jobs-API v1: Shared-Secret-Bearer-Token (project.api.auth, Q1-Q8 2026-11-29)
+        "project.api.auth.ApiTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -110,13 +114,18 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 50,
+    # RFC 9457 problem+json-Fehlerformat (T4, 2026-11-29)
+    "EXCEPTION_HANDLER": "project.api.problem_details.exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Flohmarkt API",
     "DESCRIPTION": "REST-API der zentralen Artikelverwaltung (Multi-Plattform).",
-    "VERSION": "0.1.0",
+    "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Bearer-Secret-Auth für /api/v1 sauber als securityScheme im Schema
+    # (sonst „unresolved authenticator"-Warnungen). T7 (2026-12-07).
+    "EXTENSIONS": ["project.api.auth.ApiTokenOpenAPIExtension"],
 }
 
 # --- Static / Media ----------------------------------------------------------

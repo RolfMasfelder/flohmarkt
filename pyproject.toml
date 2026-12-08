@@ -21,6 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=9.0,<10.0",
+    "pytest-cov>=7.1,<8.0",
     "pytest-django>=4.14,<5.0",
     "ruff>=0.17,<0.18",
 ]
@@ -35,11 +36,19 @@ where = ["src"]
 DJANGO_SETTINGS_MODULE = "project.settings"
 pythonpath = ["src"]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers"]
+addopts = ["-ra", "--strict-markers", "--cov=src", "--cov-report=term-missing"]
 markers = [
     "slow: mark test as slow (deselect with '-m \"not slow\"')",
     "integration: Integrationstests (laufen ideal gegen Postgres via make pytest-docker)",
 ]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/migrations/*", "*/asgi.py", "*/wsgi.py", "manage.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
 
 [tool.ruff]
 line-length = 110
