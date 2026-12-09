@@ -24,7 +24,6 @@ RUN python -m pip install \
     "djangorestframework>=3.18,<4.0" \
     "drf-spectacular>=0.30,<0.31" \
     "psycopg[binary]>=3.3,<4.0" \
-    "httpx>=0.28,<0.29" \
     "django-environ>=0.14,<0.15" \
     "whitenoise>=6.12,<7.0" \
     "gunicorn>=27.0,<28.0"

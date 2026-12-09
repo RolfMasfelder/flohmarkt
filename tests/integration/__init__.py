@@ -7,5 +7,5 @@ einzieht, folgt hier:
 - ``test_kleinanzeigen_retry_on_429``
 - ``test_kleinanzeigen_sync_status``
 
-Diese Tests laufen mit ``httpx``-Mocke, ohne echten Netzaufruf.
+Diese Tests mocken den HTTP-Client (später ``httpx2``), ohne echten Netzaufruf.
 """
