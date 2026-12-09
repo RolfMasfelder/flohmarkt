@@ -17,7 +17,7 @@ class AdapterInterface(Protocol):
 
 
 class BaseAdapter(abc.ABC):
-    """Mixin mit Shared-Logik (httpx-Client, Retry) für Adapter."""
+    """Mixin mit Shared-Logik (HTTP-Client, Retry) für Adapter."""
 
     def __init__(self, config: dict[str, Any]):
         self.config = config
