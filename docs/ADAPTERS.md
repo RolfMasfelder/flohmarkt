@@ -15,14 +15,18 @@ flohmarkt nutzt ein **plugbares Adapter-System**:
 # src/project/adapters/mein_marktplatz.py
 from project.core.adapters.base import BaseAdapter
 
+
 class MeinMarktplatzAdapter(BaseAdapter):
     def create(self, item, media) -> str:
         # API-Call → externe ID
         raise NotImplementedError
+
     def update(self, item, media) -> None:
         raise NotImplementedError
+
     def delete(self, ext_id: str) -> None:
         raise NotImplementedError
+
     def sync_status(self, ext_id: str) -> dict:
         raise NotImplementedError
 ```
@@ -35,9 +39,10 @@ In `src/project/adapters/apps.py`:
 from django.apps import AppConfig
 from project.core import adapter_registry
 
+
 class AdaptersConfig(AppConfig):
     name = "project.adapters"
-    
+
     def ready(self):
         # Auto-Register aller Adapter im Package
         adapter_registry.register("mein_marktplatz", MeinMarktplatzAdapter)
