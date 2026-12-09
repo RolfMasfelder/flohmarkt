@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     # Local (src-layout: project.<app>)
     "project.core",
     "project.api",
+    "project.adapters",  # P1: plugbare Marktplatz-Module
 ]
 
 MIDDLEWARE = [

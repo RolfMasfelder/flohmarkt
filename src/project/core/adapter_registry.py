@@ -1,4 +1,7 @@
-"""Adapter-Registry: dynamisches Laden von Plattform-Adaptern via ``adapter_slug``."""
+"""Adapter-Registry: dynamisches Laden von Plattform-Adaptern via ``adapter_slug``.
+
+P1-Setup: Auto-Discovery via ``apps.py ready()`` (Plugable-Module).
+"""
 
 from collections.abc import Callable
 from typing import Protocol
