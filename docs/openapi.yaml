@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Flohmarkt API
   version: 1.0.0
@@ -540,11 +540,13 @@ components:
         beschreibung:
           type: string
         kategorie:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
         kategorie_name:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
         zustand:
           $ref: '#/components/schemas/ZustandEnum'
@@ -553,17 +555,20 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         pp_option:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
           description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
         pp_bezeichnung:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
         pp_kosten:
-          type: number
+          type:
+          - number
+          - 'null'
           format: double
-          nullable: true
           readOnly: true
         anzahl_verfügbar:
           type: integer
@@ -631,8 +636,9 @@ components:
         beschreibung:
           type: string
         kategorie:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
         zustand:
           $ref: '#/components/schemas/ZustandEnum'
         preis:
@@ -640,8 +646,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         pp_option:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
           description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
         anzahl_verfügbar:
           type: integer
@@ -682,14 +689,16 @@ components:
           - $ref: '#/components/schemas/SourceEnum'
           readOnly: true
         pfad:
-          type: string
+          type:
+          - string
+          - 'null'
           readOnly: true
-          nullable: true
           description: Relativ zu settings.FLOHMARKT_IMAGE_ROOT (nur bei source=upload).
         symbol:
-          type: integer
+          type:
+          - integer
+          - 'null'
           readOnly: true
-          nullable: true
         symbol_detail:
           allOf:
           - $ref: '#/components/schemas/BildSymbol'
@@ -843,8 +852,9 @@ components:
         beschreibung:
           type: string
         kategorie:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
         zustand:
           $ref: '#/components/schemas/ZustandEnum'
         preis:
@@ -852,8 +862,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         pp_option:
-          type: integer
-          nullable: true
+          type:
+          - integer
+          - 'null'
           description: Paket & Porto-Option. 0-€-Option = Selbstabholung.
         anzahl_verfügbar:
           type: integer
@@ -902,13 +913,15 @@ components:
         status:
           $ref: '#/components/schemas/PlatformStatusStatusEnum'
         externe_id:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           maxLength: 255
         letzte_sync:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
-          nullable: true
         letzte_fehlermeldung:
           type: string
       required:
@@ -972,8 +985,9 @@ components:
           type: string
           readOnly: true
         kategorie:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
         zustand:
           allOf:
@@ -989,8 +1003,9 @@ components:
             $ref: '#/components/schemas/V1Bild'
           readOnly: true
         ort:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
         status:
           type: string
@@ -1037,8 +1052,9 @@ components:
           type: string
           readOnly: true
         content_type:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
       required:
       - content_type
@@ -1072,19 +1088,22 @@ components:
           format: date-time
           readOnly: true
         angemeldet_am:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
           readOnly: true
-          nullable: true
         ablauf_zeit:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
           readOnly: true
-          nullable: true
           description: Lease-Deadline (UTC). Null = kein aktives Lease.
         fehlermeldung:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
           readOnly: true
       required:
       - ablauf_zeit
