@@ -124,6 +124,9 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "REST-API der zentralen Artikelverwaltung (Multi-Plattform).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # OAS 3.1 (Rolf-Entscheidung 2026-12-09): drf-spectacular 0.30 unterstützt
+    # 3.1.0 als Header-Version ("same features and a few mandatory, but minor changes").
+    "OAS_VERSION": "3.1.0",
     # Bearer-Secret-Auth für /api/v1 sauber als securityScheme im Schema
     # (sonst „unresolved authenticator"-Warnungen). T7 (2026-12-07).
     "EXTENSIONS": ["project.api.auth.ApiTokenOpenAPIExtension"],
