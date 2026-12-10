@@ -5,19 +5,21 @@ und implementiert die Methoden aus :mod:`project.core.adapter_registry`.
 """
 
 import abc
-from typing import Any, Protocol, runtime_checkable
+from typing import Any
+
+from project.core.adapter_registry import BaseAdapter as _RegistryProtocol
+
+# Statische Basis = Registry-Protokoll, damit concrete Adapter gegen
+# `Callable[[], BaseAdapter]` der Registry typisiert prüfbar sind.
+BaseAdapterProtocol = _RegistryProtocol
 
 
-@runtime_checkable
-class AdapterInterface(Protocol):
-    def create(self, item, media) -> str: ...
-    def update(self, item, media) -> None: ...
-    def delete(self, ext_id: str) -> None: ...
-    def sync_status(self, ext_id: str) -> dict[str, Any]: ...
+class BaseAdapter(abc.ABC, _RegistryProtocol):
+    """Mixin mit Shared-Logik (HTTP-Client, Retry) für Adapter.
 
-
-class BaseAdapter(abc.ABC):
-    """Mixin mit Shared-Logik (HTTP-Client, Retry) für Adapter."""
+    Erbt das statische Protokoll aus :mod:`project.core.adapter_registry`,
+    damit die Registry-Typisierung (``Callable[[], BaseAdapter]``) passt.
+    """
 
     def __init__(self, config: dict[str, Any]):
         self.config = config
@@ -26,16 +28,3 @@ class BaseAdapter(abc.ABC):
     # -- Lifecycle -------------------------------------------------------------
     def close(self) -> None:
         self._closed = True
-
-    # -- Abstrakte API ---------------------------------------------------------
-    @abc.abstractmethod
-    def create(self, item, media) -> str: ...
-
-    @abc.abstractmethod
-    def update(self, item, media) -> None: ...
-
-    @abc.abstractmethod
-    def delete(self, ext_id: str) -> None: ...
-
-    @abc.abstractmethod
-    def sync_status(self, ext_id: str) -> dict[str, Any]: ...

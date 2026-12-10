@@ -3,7 +3,7 @@
 import os
 
 from .base import *  # noqa: F403
-from .base import _DEV_SENTINEL
+from .base import _DEV_SENTINEL, ALLOWED_HOSTS, DATABASES, SECRET_KEY, env
 
 DEBUG = False
 if not str(SECRET_KEY) or str(SECRET_KEY) == _DEV_SENTINEL:

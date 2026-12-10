@@ -56,7 +56,7 @@ Die HTMX-Views sind klassische Django-ClassViews (`ListView`, `CreateView`, `Det
 
 ## 4. Architektur
 
-```
+```txt
 flohmarkt/            Projekt-Root (ein einziger git-Repo, kein Monorepo mit Submodulen)
 ├── src/project/
 │   ├── settings/     base + development + production + testing (django-environ gesteuert)
@@ -70,6 +70,7 @@ flohmarkt/            Projekt-Root (ein einziger git-Repo, kein Monorepo mit Sub
 ```
 
 Profillogik (`FLOHMARKT_PROFILE`):
+
 - `development` — lokale Docker-Instanz ohne TLS-Front.
 - `testing` — `POSTGRES_HOST` leer → SQLite (schnell, lokal), gesetzt → PG 18 (CI, `make pytest-docker`).
 - `production` — Gunicorn-Worker (wird im Compose-Befehl vor `gunicorn` aufgerufen; Migrations + Seed laufen zuerst, idempotent).
@@ -77,6 +78,7 @@ Profillogik (`FLOHMARKT_PROFILE`):
 ## 5. Docker oder docker-compose?
 
 **Beides, aufgeteilt:**
+
 - `Dockerfile` baut ein **produktionsnahes Single-Image** `flohmarkt:dev` (Python 3.14, Gunicorn, WhiteNoise, ohne pytest).
 - `docker-compose.yml` orchestriert den **Dev-Stack**:
   - `app` (Build: `flohmarkt:dev`, Port 8000, Volumes `media` + `symbols`, startet mit `migrate && seed_basics && gunicorn -w 2`)
@@ -134,6 +136,7 @@ Erwartet ist aktuell: **1 Demo-Artikel („Test-Fahrrad")**, 3 P&P-Optionen + 1 
 Erledigt 2026-11-25: Superuser `admin/admin` angelegt; `db_test.sqlite3`-Relikt entfernt.
 
 **Fixes 2026-11-25 (Session 2):**
+
 - Superuser `admin/admin` angelegt (lokaler Test nur! → `.gitignore`-Reminder: nie im echten Deployment mit diesem Passwort).
 - `core/artikel_form.html` war eine eigenständige Template (`extends base.html`) aber wurde mit `{% include %}` eingebunden → leerer Hauptbereich. Fix: reines Snippet; Einbindungen in `artikel_anlegen.html`/`artikel_bearbeiten.html` nun korrekt in `{% block content %}`.
 - Django-Template-Comment-Kopfkram (`{% … %}` im Comment) → 50er → auf eine Zeile.

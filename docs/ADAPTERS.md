@@ -3,6 +3,7 @@
 ## Architektur-Übersicht
 
 flohmarkt nutzt ein **plugbares Adapter-System**:
+
 - **Registry:** `src/project/core/adapter_registry.py` — dynamisches Laden via `adapter_slug`
 - **Interface:** `BaseAdapter` (ABC) in `src/project/core/adapters/base.py`
 - **Konkrete Module:** in `src/project/adapters/<name>.py` (Plugable-Module)

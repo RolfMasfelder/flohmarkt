@@ -35,7 +35,7 @@ natürlichsprachliche Artikelerkennung, mobile Native-App.
 
 ## 4. Lösungsüberblick
 
-```
+```txt
 ┌──────────────────────────────────────────────────────┐
 │  Browser: Django Templates + HTMX (CDN, kein Build)  │
 ├──────────────────────────────────────────────────────┤
@@ -54,6 +54,7 @@ natürlichsprachliche Artikelerkennung, mobile Native-App.
 ```
 
 **Kern-Entscheidungen (Details in `docs/DECISIONS.md`):**
+
 1. Django statt Fastapi/Flask — Admin, ORM, Template-Engine in einem Wartungsstapel.
 2. **Kein** Preis pro Plattform — ein fester Preis pro Artikel v1.
 3. `PPOption` als eigene Tabelle (FK vom Artikel), Default 0 € = Selbstabholung.
@@ -75,7 +76,7 @@ natürlichsprachliche Artikelerkennung, mobile Native-App.
 
 ### 5.2 Domänen-Modelle (Tabellen)
 
-```
+```txt
 Artikel 1──0..n Bild
 Artikel n──1  Kategorie (hierarchisch, parent-FK)
 Artikel n──1  PPOption
@@ -124,6 +125,7 @@ Vorankündigung → Adapter kapselt das (Timeouts, Backoff, Fehler-Slots in
 | Bilder-Dateisystem | Storage-Ausfall | `MEDIA_ROOT` als Volume; spätere S3-Option als Adapter (nicht v1) |
 
 **Offen / zu konfigurieren:**
+
 - GitHub branch rules (main-Protect, Dependabot Auto-Merge) — Repo-Seiten.
 - Caddyfile/Traefik-Konfig + Let's Encrypt (v0.1 ohne TLS — lokal nur).
 - E2E-Tests (Playwright) — nach HTMX-Basistests stabil.
