@@ -7,6 +7,8 @@
   keine Session-Kette (vermeidet den DRF-401→403-Umschalter).
 """
 
+import datetime
+
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.http import JsonResponse
@@ -321,7 +323,7 @@ class JobDetailView(JobBaseView):
                 job.status = data["status"]
                 meldet_fehler = (data.get("fehlermeldung") or "").strip()
                 if meldet_fehler:
-                    job.fehlermeldung = meldet_fehler  # type: ignore[reportArgumentType]
+                    job.fehlermeldung = meldet_fehler
                 job.save(update_fields=["status", "fehlermeldung", "geaendert_am"])
                 posts = data.get("posts") or []
                 if posts:
@@ -377,7 +379,7 @@ class JobClaimView(JobBaseView):
                     raise Conflict("Artikel nicht mehr verfügbar (verkauft oder Bestand null).")
                 job.status = JobStatus.ANGEMELDET
                 job.angemeldet_am = timezone.now()
-                job.ablauf_zeit = timezone.now() + timezone.timedelta(minutes=LEASE_MINUTEN)
+                job.ablauf_zeit = timezone.now() + datetime.timedelta(minutes=LEASE_MINUTEN)
                 job.save(update_fields=["status", "angemeldet_am", "ablauf_zeit", "geaendert_am"])
         except exceptions.APIException:
             raise

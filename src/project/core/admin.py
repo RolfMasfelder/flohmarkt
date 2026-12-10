@@ -102,7 +102,7 @@ class JobAdmin(admin.ModelAdmin):
         queryset.filter(status=JobStatus.ANGEMELDET).update(status=JobStatus.ZURUECKGEZOGEN)
         self.message_user(request, "Angemeldete Jobs wurden zurückgezogen.", level="success")
 
-    zurueckziehen.short_description = "Ausgewählte angemeldeten Jobs zurückziehen"
+    zurueckziehen.short_description = "Ausgewählte angemeldeten Jobs zurückziehen"  # type: ignore[attr-defined]  # Django-Action-Muster: Funktions-Attribut nach Definition
 
     def in_wartend_zuruecksetzen(self, request, queryset) -> None:
         queryset.filter(status__in=[JobStatus.ANGEMELDET, JobStatus.FEHLGESCHLAGEN]).update(
@@ -110,4 +110,4 @@ class JobAdmin(admin.ModelAdmin):
         )
         self.message_user(request, "Jobs wurden zurückgesetzt auf 'wartend'.", level="success")
 
-    in_wartend_zuruecksetzen.short_description = "Ausgewählte Jobs zurücksetzen auf 'wartend'"
+    in_wartend_zuruecksetzen.short_description = "Ausgewählte Jobs zurücksetzen auf 'wartend'"  # type: ignore[attr-defined]

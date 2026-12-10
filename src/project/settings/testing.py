@@ -3,6 +3,7 @@
 import os
 
 from .base import *  # noqa: F403
+from .base import DATABASES, env
 
 # Test-Instanz
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
@@ -10,7 +11,8 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # Test-DB: Default SQLite (lokal/CI-light); mit POSTGRES_HOST auf einen
 # erreichbaren Server gesetzt -> PostgreSQL (für Integrationstests, z.B. Compose).
 if os.environ.get("POSTGRES_HOST"):
-    DATABASES["default"].update(
+    _pg = DATABASES["default"].copy()
+    _pg.update(
         {
             "NAME": env.str("POSTGRES_DB", "flohmarkt_test"),
             "USER": env.str("POSTGRES_USER", "flohmarkt"),
@@ -20,6 +22,7 @@ if os.environ.get("POSTGRES_HOST"):
             "CONN_MAX_AGE": 0,
         }
     )
+    DATABASES = {"default": _pg}
 else:
     DATABASES = {
         "default": {

@@ -19,6 +19,8 @@ from django.conf import settings as django_settings
 from django.db import models
 from django.utils import timezone
 
+from project.core.settings_access import image_root, symbol_root
+
 
 def _default_pp_option_pk() -> int | None:
     """Callable-Default: id der Standard-P&P-Option (0 € = Selbstabholung)."""
@@ -252,7 +254,7 @@ class BildSymbol(models.Model):
 
     @property
     def abs_pfad(self) -> Path:
-        return Path(django_settings.MEDIA_ROOT) / django_settings.FLOHMARKT_SYMBOL_ROOT / Path(self.pfad).name
+        return Path(django_settings.MEDIA_ROOT) / symbol_root() / Path(self.pfad).name
 
 
 # ---------------------------------------------------------------------------
@@ -313,7 +315,7 @@ class Bild(models.Model):
             return self.symbol.abs_pfad if self.symbol else None
         if not self.pfad:
             return None
-        return Path(django_settings.MEDIA_ROOT) / django_settings.FLOHMARKT_IMAGE_ROOT / Path(self.pfad).name
+        return Path(django_settings.MEDIA_ROOT) / image_root() / Path(self.pfad).name
 
 
 # ---------------------------------------------------------------------------

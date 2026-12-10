@@ -4,7 +4,7 @@ P1-Setup: Auto-Discovery via ``apps.py ready()`` (Plugable-Module).
 """
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class BaseAdapter(Protocol):
@@ -20,13 +20,13 @@ class BaseAdapter(Protocol):
     ``media``: Liste absoluter Pfade (Bytes/Datei), die hochgeladen werden.
     """
 
-    def create(self, **kwargs) -> str: ...
+    def create(self, item: Any, media: Any) -> str: ...
 
-    def update(self, **kwargs) -> None: ...
+    def update(self, item: Any, media: Any) -> None: ...
 
     def delete(self, ext_id: str) -> None: ...
 
-    def sync_status(self, ext_id: str) -> dict: ...
+    def sync_status(self, ext_id: str) -> dict[str, Any]: ...
 
 
 # Registry-Singleton (pro-Process; Stateless, Adapter selbst konfigurierbar)

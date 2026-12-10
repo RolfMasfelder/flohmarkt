@@ -1,12 +1,14 @@
-"""Settings-Selektor.
+"""Settings-Selektor (statisch für Mypy/Pylance typisiert).
 
-``DJANGO_SETTINGS_MODULE`` muss auf ``project.settings`` (oder
-``project.settings.testing``) zeigen. Das konkrete Profil wird über
-die Umgebungsvariable ``FLOHMARKT_PROFILE`` gewählt:
+``DJANGO_SETTINGS_MODULE`` muss auf ``project.settings`` zeigen. Das konkrete
+Profil wird über die Umgebungsvariable ``FLOHMARKT_PROFILE`` gewählt:
 
 - ``development`` (Default)
 - ``production``
 - ``testing``
+
+Statt ``django_settings.<custom>`` die Accessor-Getter in
+``project.core.settings_access`` nutzen (statischer Typ).
 """
 
 import importlib

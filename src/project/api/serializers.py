@@ -25,6 +25,7 @@ from project.core.models import (
     Plattform,
     PPOption,
 )
+from project.core.settings_access import image_root, symbol_root
 
 
 class KategorieSerializer(serializers.ModelSerializer):
@@ -186,7 +187,7 @@ class BildInputSerializer(serializers.Serializer):
     Exklusivität wird über den DB-Constraint ``bild_source_exklusiv`` abgesichert.
     """
 
-    source = serializers.ChoiceField(choices=BildSource.choices)
+    source = serializers.ChoiceField(choices=BildSource.choices)  # type: ignore[assignment]  # DRF-Feld als Klassen-Attribut, Django-Form-Feld-Signatur weicht ab
     pfad = serializers.CharField(required=False, allow_blank=True)
     symbol = serializers.PrimaryKeyRelatedField(queryset=BildSymbol.objects.all(), required=False)
     alt_text = serializers.CharField(required=False, allow_blank=True, max_length=255)
@@ -213,10 +214,10 @@ def _kategorie_pfad(artikel: Artikel) -> str | None:
 def _bild_url(bild) -> str:
     """Absoluter Medien-URL (relativ zu MEDIA_URL): bilder/<name> o. symbole/<name>."""
     if bild.source == "symbol" and bild.symbol is not None:
-        unterordner = django_settings.FLOHMARKT_SYMBOL_ROOT
+        unterordner = symbol_root()
         name = Path(bild.symbol.pfad).name
     else:
-        unterordner = django_settings.FLOHMARKT_IMAGE_ROOT
+        unterordner = image_root()
         name = Path(bild.pfad or "").name
     return urljoin(str(django_settings.MEDIA_URL), f"{unterordner}/{name}")
 
