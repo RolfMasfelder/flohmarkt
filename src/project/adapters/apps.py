@@ -14,4 +14,7 @@ class AdaptersConfig(AppConfig):
         # Auto-Discovery: Import aller Adapter-Module im Package.
         # Jedes Modul registriert sich beim Import selbst via
         # ``adapter_registry.register(...)`` — der Import reicht aus.
-        from project.adapters import hello_world  # noqa: F401
+        from project.adapters import (  # noqa: F401
+            hello_world,
+            kleinanzeigen,
+        )

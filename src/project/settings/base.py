@@ -149,3 +149,13 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Uploads & Symbolbilder landen in diesem Ordner (relativ zu MEDIA_ROOT)
 FLOHMARKT_IMAGE_ROOT = "bilder"
 FLOHMARKT_SYMBOL_ROOT = "symbole"
+
+# --- Kleinanzeigen-Adapter ---------------------------------------------------------
+# P1-Adapter (private Mobile-API via kleinanzeigen-api). Account-Login einmalig
+# interaktiv; Tokens landen in KLEINANZEIGEN_TOKEN_PATH (Default ~/.kleinanzeigen_api/).
+# env.path()expandiert ~ NICHT — expanduser ist hier Pflicht.
+KLEINANZEIGEN_TOKEN_PATH = Path(
+    env.str("KLEINANZEIGEN_TOKEN_PATH", default="~/.kleinanzeigen_api/token.json")
+).expanduser()
+KLEINANZEIGEN_LOCATION_ID = env("KLEINANZEIGEN_LOCATION_ID", default=None)
+KLEINANZEIGEN_CATEGORY_ID = env("KLEINANZEIGEN_CATEGORY_ID", default=None)
