@@ -1,0 +1,41 @@
+# Auto-Merge für PRs nach main (Workflow Rolf, 2026-12-10):
+#
+# Workflow-Vorgabe (Rolf, 2026-12-10):
+#   lokale Änderungen NUR auf Branch `dev`
+#   → git push github dev  (+ git push origin dev)
+#   → Checks laufen auf GitHub (lint, test-sqlite, test-postgres, sbom, docker)
+#   → PR dev → main, Auto-Merge wenn alle Checks grün
+#     (Branch-Protection: strict + enforce_admins + 1 Approval; allow_auto_merge AN)
+#   → main nach dev zurückholen
+#
+# Dieses Workflow requested Auto-Merge für jede PR mit head=dev → main.
+# Merge-Method: squash (main bekommt 1 Commit pro Dev-Stand).
+
+name: automerge-main
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: automerge-main-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    # Nur PRs dev → main aus dem eigenen Repo.
+    if: >-
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.ref == 'dev' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request auto-merge
+        uses: peter-evans/enable-pull-request-automerge@v3
+        with:
+          pull-request-number: ${{ github.event.pull_request.number }}
+          merge-method: squash
