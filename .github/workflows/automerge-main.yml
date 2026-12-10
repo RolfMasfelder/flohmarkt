@@ -20,6 +20,7 @@ on:
 
 permissions:
   pull-requests: write
+  contents: write
 
 concurrency:
   group: automerge-main-${{ github.event.pull_request.number }}
