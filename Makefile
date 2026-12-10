@@ -62,7 +62,7 @@ pytest-docker: ## Tests gegen Postgres im Compose-Profil "tests"
 	  -e POSTGRES_USER=flohmarkt \
 	  -e POSTGRES_PASSWORD=test \
 	  -v "$$PWD":/app \
-	  app sh -c "python -m pip install --quiet 'pytest>=9.0,<10.0' 'pytest-cov>=7.1,<8.0' 'pytest-django>=4.14,<5.0' && python -m pytest -q"
+	  app sh -c "python -m pip install --quiet 'pytest>=9.0,<10.0' 'pytest-cov>=7.1,<8.0' 'pytest-django>=4.14,<5.0' 'kleinanzeigen-api>=0.4,<0.5' && python -m pytest -q"
 
 schema: ## OpenAPI-Schema erzeugen (docs/schema.json)
 	$(PY) manage.py spectacular --file docs/schema.json

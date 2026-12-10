@@ -26,7 +26,8 @@ RUN python -m pip install \
     "psycopg[binary]>=3.3,<4.0" \
     "django-environ>=0.14,<0.15" \
     "whitenoise>=6.12,<7.0" \
-    "gunicorn>=27.0,<28.0"
+    "gunicorn>=27.0,<28.0" \
+    "kleinanzeigen-api>=0.4,<0.5"
 
 # Quellcode
 COPY manage.py ./
