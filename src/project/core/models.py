@@ -2,14 +2,13 @@
 
 Kernprinzipien:
 - **Ein Preis pro Artikel**: ``Artikel.preis`` ist der Basispreis.
-  Später: ``PlatformStatus.preis_override`` für Gebühren/Abweichungen
-  pro Plattform.
+  Plattform-Overrides (falls je nötig) = eigenes Decision, kein Stub.
 - **P&P separat** (``PPOption``): Artikel referenziert über FK.
   Default = 0 € = Selbstabholung.
 - **Bilder** in zwei Quellen:
   - ``Bild`` mit ``source=upload`` (echtes Upload), oder
   - ``Bild`` mit ``source=symbol`` + Bezug auf ``BildSymbol``.
-- **Anzahl verfügbar**: 1 Teller 5x → ``anzahl_verfügbar = 5``.
+- **Anzahl verfügbar**: 1 Teller 5x → ``anzahl_verfügbar = 5`` (einzige Mengenangabe; Verkauf manuell).
 """
 
 from decimal import Decimal
@@ -23,7 +22,11 @@ from project.core.settings_access import image_root, symbol_root
 
 
 def _default_pp_option_pk() -> int | None:
-    """Callable-Default: id der Standard-P&P-Option (0 € = Selbstabholung)."""
+    """Callable-Default: id der Standard-P&P-Option (0 € = Selbstabholung).
+
+    Ohne Default-Option in der DB → None: der Artikel bekommt dann keine
+    Option zugewiesen (Beimlegen/-Bearbeiten entscheidet, Rolf: A3 2026-12-11).
+    """
     obj = PPOption.objects.filter(is_default=True).order_by("id").first()
     return obj.id if obj else None
 
@@ -126,9 +129,15 @@ class PPOption(models.Model):
         verbose_name_plural = "P&P-Optionen"
 
         constraints = [
-            # Exakt eine Default-Option pro „Scope" — V1: eine globale.
-            # (Constraint über ein Check/Unique-Modell in der App-Migration
-            #  wird bei Bedarf ergänzt.)
+            # A3/Rolf 2026-12-11: genau EINEN Default-Wert möglich. Kein "Scope"
+            # — einfach genau eine PPOption mit kosten=0.00 = Selbstabholung.
+            # Die DB erzwingt "höchstens einen Default" — zwei mit 0,00 anzulegen
+            # vermeidet man beim Pflegen (wenige Optionen, s. A3-Entscheidung).
+            models.UniqueConstraint(
+                fields=["is_default"],
+                condition=models.Q(is_default=True),
+                name="ppoption_hoops_ein_default",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -173,7 +182,6 @@ class Artikel(models.Model):
         default=Zustand.GEBRAUCHT,
     )
 
-    # V1: ein fester Basispreis. Später: PlatformStatus.preis_override.
     preis = models.DecimalField(max_digits=10, decimal_places=2)
 
     pp_option = models.ForeignKey(
@@ -188,9 +196,9 @@ class Artikel(models.Model):
 
     anzahl_verfügbar = models.PositiveIntegerField(
         default=1,
-        help_text="Wie viele identische Exemplare sind verfügbar (z. B. ein Motiv, 5x Teller).",
+        help_text="Wie viele identische Exemplare sind verfügbar (z. B. ein Motiv, 5x Teller). "
+        "Einzige Mengenangabe: Verkauf wird manuell per Setzen auf 0 / `verkauft`-Flag gepflegt.",
     )
-    anzahl_verkauft = models.PositiveIntegerField(default=0, help_text="Count der verkauften Exemplare.")
 
     verkauft = models.BooleanField(default=False, help_text="Schnell-Flag: alles ist weg.")
 
@@ -219,9 +227,6 @@ class Artikel(models.Model):
         return reverse("core:artikel-detail", args=[self.pk])
 
     # -- Helpers -------------------------------------------------------------
-    @property
-    def rest_verfügbar(self) -> int:
-        return max(0, self.anzahl_verfügbar - self.anzahl_verkauft)
 
     @property
     def pp_kosten(self) -> Decimal | None:
@@ -324,11 +329,8 @@ class Bild(models.Model):
 class PlatformStatus(models.Model):
     """Status eines Artikels auf einer bestimmten Plattform.
 
-    Später erweiterbar:
-      - ``preis_override`` (Decimal, nullable): eigener Preis/Netto-Einkauf auf
-        genau dieser Plattform (z. B. wegen Gebühren-/Porto-Modell).
-      - ``pp_override`` (FK → PPOption, nullable): andere P&P-Option als der
-        Artikelbasis.
+    Preis-/P&P-Overrides bewusst NICHT hier (A2/Rolf 2026-12-11: Stub
+    raus — bei echtem Bedarf eigenes Decision + Migration).
     """
 
     artikel = models.ForeignKey(Artikel, on_delete=models.CASCADE, related_name="plattformstatus_set")
@@ -342,10 +344,6 @@ class PlatformStatus(models.Model):
     externe_id = models.CharField(max_length=255, blank=True, null=True)
     letzte_fehlermeldung = models.TextField(blank=True)
     letzte_sync = models.DateTimeField(blank=True, null=True)
-
-    # --- Spätere Erweiterungen (offen, noch nicht als Datenbank-Spalte) -------
-    # preis_override = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    # pp_override = models.ForeignKey(PPOption, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -33,6 +33,11 @@ USE_TZ = True
 # nie aus dem Code.
 FLOHMARKT_API_TOKEN = os.environ.get("FLOHMARKT_API_TOKEN", "")
 
+# --- RFC 9457 type-Basis (A6) ------------------------------------------------
+# Absolute Basis-URL für das ``type``-Mitglied in problem+json-Antworten.
+# Deployment-spezifisch → Env (.env); Fallback: Host der Anfrage.
+FLOHMARKT_TYPE_BASE = os.environ.get("FLOHMARKT_TYPE_BASE", "")
+
 # --- Apps -------------------------------------------------------------------
 INSTALLED_APPS = [
     "django.contrib.admin",

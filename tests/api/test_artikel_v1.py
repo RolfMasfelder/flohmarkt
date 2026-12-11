@@ -41,7 +41,6 @@ def _artikel(titel: str, anzahl: int = 1, verkauft: bool = False, **kwargs) -> A
         beschreibung="T5.6-Test.",
         preis=Decimal("9.90"),
         anzahl_verfügbar=anzahl,
-        anzahl_verkauft=kwargs.pop("anzahl_verkauft", 0),
         verkauft=verkauft,
         **kwargs,
     )
@@ -97,10 +96,9 @@ def test_statusfilter_verkauf_flag():
 
 
 def test_statusfilter_rest_zerschlagen():
-    """Q5: anzahl_verfügbar==anzahl_verkauft → „verkauft", Flag irrelevant."""
-    a1 = _artikel("Rest 0", anzahl=2, anzahl_verkauft=2)
-    a2 = _artikel("Rest 1", anzahl=3, anzahl_verkauft=1)
-
+    """Q5: anzahl_verfügbar=0 → „verkauft", Flag irrelevant."""
+    a1 = _artikel("Rest 0", anzahl=0)
+    a2 = _artikel("Rest 1", anzahl=3)
     r = _client(_TOKEN).get("/api/v1/artikel/", {"status": "verkauft"})
     sku = {a["sku"] for a in r.json()["results"]}
     assert a1.sku in sku

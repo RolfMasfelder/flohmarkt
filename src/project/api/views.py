@@ -10,7 +10,7 @@
 import datetime
 
 from django.db import IntegrityError, transaction
-from django.db.models import F, Q
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -403,13 +403,10 @@ _ARTIKEL_STATUSES = ("verfuegbar", "verkauft")
 
 def _artikelfilter(status: str, qs) -> list[Artikel]:
     """Q5-Regel als QuerySet-Filter:
-    ``verkauft`` = verkauft-Flag ODER rest=0; ``verfuegbar`` = Negation."""
-    # rest = anzahl_verfügbar - anzahl_verkauft; Field-to-Field-Lookup (Property
-    # ist nicht ansprechbar, F()-Kombinationen nicht vergleichbar — aber F()
-    # als Lookup-Ziel ist unterstützt).
+    ``verkauft`` = verkauft-Flag ODER Anzahl 0; ``verfuegbar`` = Negation."""
     if status == "verkauft":
-        return qs.filter(Q(verkauft=True) | Q(anzahl_verfügbar__lte=F("anzahl_verkauft")))
-    return qs.filter(verkauft=False, anzahl_verfügbar__gt=F("anzahl_verkauft"))
+        return qs.filter(Q(verkauft=True) | Q(anzahl_verfügbar=0))
+    return qs.filter(verkauft=False).exclude(anzahl_verfügbar=0)
 
 
 class V1ArtikelListeView(JobBaseView):
@@ -494,4 +491,4 @@ class V1ArtikelDetailView(JobBaseView):
 
 
 def _artikel_claimbar(artikel: Artikel) -> bool:
-    return not artikel.verkauft and artikel.rest_verfügbar > 0
+    return not artikel.verkauft and artikel.anzahl_verfügbar > 0

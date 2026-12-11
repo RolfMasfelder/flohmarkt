@@ -12,6 +12,7 @@ from project.api.serializers import (
     V1JobSerializer,
 )
 from project.core.models import (
+    Artikel,
     Bild,
     BildSource,
     BildSymbol,
@@ -54,9 +55,9 @@ def test_artikel_status_verkauft_flag(artikel):
 
 
 def test_artikel_status_verkauft_rest_null(artikel):
-    """Q5: rest_verfügbar <= 0 ⇒ verkauft (auch ohne Hand-Flag)."""
-    artikel.anzahl_verkauft = artikel.anzahl_verfügbar
-    artikel.save(update_fields=["anzahl_verkauft"])
+    """Q5: anzahl_verfügbar == 0 ⇒ verkauft (auch ohne Hand-Flag)."""
+    Artikel.objects.filter(pk=artikel.pk).update(anzahl_verfügbar=0)
+    artikel.refresh_from_db()
     assert V1ArtikelSerializer(artikel).data["status"] == "verkauft"
 
 

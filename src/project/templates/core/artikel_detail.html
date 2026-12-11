@@ -12,7 +12,7 @@
       <dt>Preis</dt><dd>{{ artikel.preis|floatformat:2 }} €</dd>
       <dt>P&amp;P</dt>
       <dd>{% if artikel.pp_option %}{{ artikel.pp_option.bezeichnung }} (+{{ artikel.pp_option.kosten|floatformat:2 }} €){% else %}—{% endif %}</dd>
-      <dt>Verfügbar</dt><dd>{{ artikel.rest_verfügbar }} von {{ artikel.anzahl_verfügbar }}</dd>
+      <dt>Verfügbar</dt><dd>{{ artikel.anzahl_verfügbar }}</dd>
       <dt>Status</dt><dd>{% if artikel.verkauft %}verkauft{% else %}aktiv{% endif %}</dd>
     </dl>
   </div>

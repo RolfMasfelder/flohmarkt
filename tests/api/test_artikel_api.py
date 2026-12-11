@@ -33,7 +33,7 @@ def test_api_artikel_detail(api_client, artikel):
     assert r.status_code == 200
     body = r.json()
     assert body["id"] == artikel.id
-    assert body["rest_verfügbar"] == 3
+    assert body["anzahl_verfügbar"] == 3
     assert body["pp_bezeichnung"] == "Selbstabholung"
 
 
@@ -64,7 +64,6 @@ def test_api_verkauft_filter(api_client):
         beschreibung="x",
         preis=Decimal("1.00"),
         anzahl_verfügbar=1,
-        anzahl_verkauft=1,
         verkauft=True,
     )
     off = Artikel.objects.create(
