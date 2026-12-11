@@ -124,6 +124,41 @@ class TestKleinanzeigenAdapter:
         fake_api.search.assert_called_once()
         assert out == []
 
+    def test_search_leitet_filter_nur_wenn_gesetzt(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
+        adapter.search("fahrrad")
+        kwargs = fake_api.search.call_args.kwargs
+        # location nicht gesetzt → darf nicht als None durchgereicht werden
+        assert "location" not in kwargs
+        assert kwargs["q"] == "fahrrad"
+        assert kwargs["pages"] == 1
+
+    def test_search_uebergibt_gesetzte_filter(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
+        adapter.search("fahrrad", location_id="123", max_price=50, distance_km=10, pages=2)
+        kwargs = fake_api.search.call_args.kwargs
+        assert kwargs == {
+            "q": "fahrrad",
+            "category_id": None,
+            "location": "123",
+            "max_price": 50,
+            "distance_km": 10,
+            "pages": 2,
+        }
+
+    def test_update_loescht_und_postet_neu(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
+        fake_api.post_ad.return_value = "neu-1"
+        item = {
+            "ext_id": "alt-99",
+            "title": "T",
+            "description": "D",
+            "category_id": "203",
+            "location_id": "loc",
+            "price": 5.0,
+        }
+        new_id = adapter.update(item, None)
+        fake_api.delete_ad.assert_called_once_with("alt-99")
+        fake_api.post_ad.assert_called_once()
+        assert new_id == "neu-1"
+
     def test_create_returns_ext_id(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
         fake_api.post_ad.return_value = "999"
         item = {

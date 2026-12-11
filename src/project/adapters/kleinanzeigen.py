@@ -74,20 +74,16 @@ class KleinanzeigenAdapter(BaseAdapter):
         pages: int = 1,
     ) -> list[dict[str, Any]]:
         """Suche; liefert normalisierte dict-Listen."""
-        kwargs: dict[str, Any] = {}
         loc = location_id if location_id is not None else self.config.get("location_id")
+        cat = category_id if category_id is not None else self.config.get("category_id")
+        kwargs: dict[str, Any] = {"q": query, "category_id": cat}
         if loc is not None:
             kwargs["location"] = loc
-        cat = category_id if category_id is not None else self.config.get("category_id")
-        if cat is not None:
-            kwargs["category_id"] = cat
         if max_price is not None:
             kwargs["max_price"] = max_price
         if distance_km is not None:
             kwargs["distance_km"] = distance_km
-        listings = self.api.search(
-            loc, q=query, category_id=cat, max_price=max_price, distance_km=distance_km, pages=pages
-        )
+        listings = self.api.search(**kwargs, pages=pages)
         return [_listing_to_dict(a) for a in listings]
 
     def resolve_location(self, query: str) -> list[tuple[str, str]]:
@@ -109,10 +105,15 @@ class KleinanzeigenAdapter(BaseAdapter):
         )
         return str(ad_id)
 
-    def update(self, item, media) -> None:
-        """Update ist bei Kleinanzeigen = löschen + neu posten (keine PUT-API)."""
+    def update(self, item, media) -> str:
+        """Update bei Kleinanzeigen = löschen + neu posten (keine PUT-API).
+
+        Achtung: der Repost erzeugt eine NEUE ad-ID — wer mit der alten ext_id
+        weiterarbeiten will, muss das Mapping aktualisieren.
+        """
         ext_id = _ext_id_of(item)
         self.api.delete_ad(ext_id)
+        return self.create(item, media)
 
     def delete(self, ext_id: str) -> None:
         self.api.delete_ad(ext_id)

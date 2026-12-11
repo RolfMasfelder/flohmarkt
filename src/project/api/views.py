@@ -247,19 +247,25 @@ class JobListAnstellenView(JobBaseView):
         if artikel is None:
             raise UnprocessableEntity(detail="Unbekannte Artikel-SKU.")
         schluessel = data.get("idempotenz_schluessel")
-        if schluessel and Job.objects.filter(idempotenz_schluessel=schluessel).exists():
-            raise Conflict("Diese Idempotenz-Schlüssel ist bereits vergeben.")
-        schluessel_final = schluessel if schluessel else None
+        # Idempotenz greift NUR wenn ein Schlüssel mitgegeben wurde:
+        # ``get_or_create(idempotenz_schluessel=None)`` würde jede bestehende
+        # NULL-Zeile matchen (NULL ≠ NULL im Unique-Index, aber der Queryfilter
+        # trifft NULL-Zeilen trotzdem) — schlüssellose POSTe müssen daher
+        # immer einen neuen Job anlegen, sonst kollidiert der Default-Pfad.
         with transaction.atomic():
-            job, created = Job.objects.get_or_create(
-                idempotenz_schluessel=schluessel_final,
-                defaults={"aufgabe": data["aufgabe"], "artikel": artikel, "status": JobStatus.WARTEND},
-            )
-            if not created and schluessel_final is None:
-                # Parallel-Create ohne Schlüssel kann kollisionieren —
-                # in der Praxis irrelevant (schlüssellose Jobs sind einmalig);
-                # hier nur für Vollständigkeit.
-                raise Conflict("Job wurde bereits angelegt.")
+            if schluessel:
+                job, created = Job.objects.get_or_create(
+                    idempotenz_schluessel=schluessel,
+                    defaults={
+                        "aufgabe": data["aufgabe"],
+                        "artikel": artikel,
+                        "status": JobStatus.WARTEND,
+                    },
+                )
+                if not created:
+                    raise Conflict("Diese Idempotenz-Schlüssel ist bereits vergeben.")
+            else:
+                job = Job.objects.create(aufgabe=data["aufgabe"], artikel=artikel, status=JobStatus.WARTEND)
         return Response(
             {"count": 1, "results": [V1JobSerializer(job).data]},
             status=201,
