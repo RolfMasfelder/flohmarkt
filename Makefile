@@ -26,11 +26,14 @@ seed: ## Basisdaten anlegen (idempotent)
 run: ## Dev-Server starten (localhost:8000)
 	$(PY) manage.py runserver 0.0.0.0:8000
 
-pytest: ## Tests (SQLite-Testprofil, lokal)
-	FLOHMARKT_PROFILE=testing $(PY) -m pytest
+pytest: ## Tests (SQLite-Testprofil, lokal; überschreibt POSTGRES_HOST aus .env)
+	FLOHMARKT_PROFILE=testing POSTGRES_HOST= $(PY) -m pytest
 
-pytest-cov: ## Tests mit Coverage
-	FLOHMARKT_PROFILE=testing $(PY) -m pytest --cov=project --cov-report=term-missing
+pytest-local: ## Tests (SQLite, lokal) — garantiert ohne Postgres-Abhängigkeit
+	@POSTGRES_HOST= FLOHMARKT_PROFILE=testing $(PY) -m pytest
+
+pytest-cov: ## Tests mit Coverage (SQLite-Testprofil, lokal; überschreibt POSTGRES_HOST aus .env)
+	FLOHMARKT_PROFILE=testing POSTGRES_HOST= $(PY) -m pytest --cov=project --cov-report=term-missing
 
 lint: ## Ruff (Check)
 	$(PIP) show ruff >/dev/null 2>&1 || $(PIP) install ruff
