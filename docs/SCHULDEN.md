@@ -24,7 +24,7 @@ nie umgekehrt, nie still per Annahme.
 | A4 | **`Artikel.ort` ist freier Text** ('Münster') — Kleinanzeigen braucht eine `location_id` (4944 = Andernach). Mapping Ort→Location-ID existiert nur als Settings-Env-Wert, nicht als Modell/Daten. | `models.py` (ort), `adapters/kleinanzeigen.py` (`resolve_location`) | ✅ **erledigt (ADR-07):** bewusst Env-only (`KLEINANZEIGEN_LOCATION_ID=4944`). | ✅ erledigt |
 | A5 | **`Artikel.anzahl_verfügbar`/`anzahl_verkauft` vs. `verkauft`-Flag:** dreiMQ-Quellen für „wie viel ist weg", keine Invariante (`anzahl_verkauft > anzahl_verfügbar` möglich, Flag nicht konsistent gepflegt). | `models.py:186–192` | ✅ **erledigt (ADR-07):** `anzahl_verkauft` entfernt; `anzahl_verfügbar` ist die einzige Mengenangabe (0 = verkauft), manuell gepflegt. | ✅ erledigt |
 | A6 | **`Problem_details._typ_bauen`** hartcodiert `https://flohmarkt.local/` als type-Basis — deploymentspezifisch gehört in Settings. | `api/problem_details.py` | ✅ **erledigt (ADR-07):** `FLOHMARKT_TYPE_BASE` in Settings/.env.example, Fallback Request-Host. | ✅ erledigt |
-| A7 | **`JobPost.plattform`/`account_handle` als freier Text**, während `Plattform` als Modell existiert — kein FK. Doppelte Wahrheit. | `models.py:456+` | FK statt CharField, oder bewusst entkoppeln und dokumentieren. | ⬜ offen |
+| A7 | **`JobPost.plattform`/`account_handle` als freier Text**, während `Plattform` als Modell existiert — kein FK. Doppelte Wahrheit. | `models.py:456+` | FK statt CharField, oder bewusst entkoppeln und dokumentieren. | 🟨-commented (2026-12-11): Job/JobPost als Kandidat für `~/workspace/socialmedia` in models.py kommentiert; Entscheidung Auslagern vs. Einfrieren ausstehend. |
 
 ### B) Bereits behoben (2026-12-11, PR #21)
 
