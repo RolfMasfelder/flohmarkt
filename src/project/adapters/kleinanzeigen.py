@@ -13,6 +13,10 @@ Anmeldung (einmalig, interaktiv):
 
 Hinweis: Kleinanzeigen ToS verbieten Automatisierung — Client nutzt Rate-Limiting
 (Standard 1.5 s zwischen Requests) und soll zurückhaltend eingesetzt werden.
+
+ADR-02: create/update nehmen den plattform-neutralen ``ArtikelPayload``
+(TypedDict). Die Übersetzung vom Django-``Artikel``-Modell passiert ausschließlich
+in ``project.core.adapters.mapping.artikel_payload``.
 """
 
 from __future__ import annotations
@@ -25,17 +29,15 @@ from kleinanzeigen_api.auth import Authenticator
 from kleinanzeigen_api.client import KleinanzeigenAPI
 
 from project.core import adapter_registry
-from project.core.adapters.base import BaseAdapter
+from project.core.adapters.base import ArtikelPayload, BaseAdapter
 
 
 class KleinanzeigenAdapter(BaseAdapter):
     """Artikel-Sync zu Kleinanzeigen.de.
 
-    Mapping-Konzept:
-    - ``item``: hat mindestens ``title``, ``description``, ``price`` (+ optional
-      ``category``, ``location``) — konkrete Felder kommen aus dem Artikel-Model,
-      das noch nicht existiert (P2). Bis dahin: dict-like Zugriff via getattr.
-    - ``ext_id``: die Kleinanzeigen-ad-ID (String) als externer Key.
+    Vertrag (ADR-02): ``create``/``update``verbrauchen ``ArtikelPayload``.
+    ``update`` = löschen + neu posten (keine PUT-API auf Kleinanzeigen);
+    ext_id kommt aus dem Payload (vom Mapping geliefert, nicht per getattr).
     """
 
     def __init__(self, config: dict[str, Any] | None = None, _api: Any = None):
@@ -92,28 +94,29 @@ class KleinanzeigenAdapter(BaseAdapter):
     def resolve_category(self, value: str) -> str | None:
         return self.api.resolve_category(value)
 
-    # -- BaseAdapter-Interface ------------------------------------------------------
-    def create(self, item, media) -> str:
+    # -- BaseAdapter-Interface (ADR-02: ArtikelPayload-Vertrag) ----------------------
+    def create(self, payload: ArtikelPayload) -> str:
         """Neue Anzeige posten; liefert die Kleinanzeigen-ad-ID."""
         ad_id = self.api.post_ad(
-            title=_field(item, "title"),
-            description=_field(item, "description"),
-            category_id=_field(item, "category_id"),
-            location_id=_field(item, "location_id"),
-            price=_field(item, "price"),
-            picture_urls=_media_urls(media),
+            title=payload["title"],
+            description=payload["description"],
+            price=payload["price"],
+            picture_urls=_media_urls(payload.get("media")),
         )
         return str(ad_id)
 
-    def update(self, item, media) -> str:
+    def update(self, payload: ArtikelPayload) -> str:
         """Update bei Kleinanzeigen = löschen + neu posten (keine PUT-API).
 
         Achtung: der Repost erzeugt eine NEUE ad-ID — wer mit der alten ext_id
-        weiterarbeiten will, muss das Mapping aktualisieren.
+        weiterarbeiten will, muss das Mapping aktualisieren. ext_id kommt aus
+        ``payload["ext_id"]`` (vom Mapping aus PlatformStatus geliefert).
         """
-        ext_id = _ext_id_of(item)
-        self.api.delete_ad(ext_id)
-        return self.create(item, media)
+        ext_id = payload.get("ext_id")
+        if not ext_id:
+            raise ValueError("payload hat kein ext_id — update/delete unmöglich")
+        self.api.delete_ad(str(ext_id))
+        return self.create(payload)
 
     def delete(self, ext_id: str) -> None:
         self.api.delete_ad(ext_id)
@@ -128,20 +131,6 @@ class KleinanzeigenAdapter(BaseAdapter):
 
 
 # -- Helpers ------------------------------------------------------------------------
-
-
-def _field(obj: Any, name: str, default: Any = None) -> Any:
-    """getattr oder dict-Zugriff, je nachdem was das item ist."""
-    if isinstance(obj, dict):
-        return obj.get(name, default)
-    return getattr(obj, name, default)
-
-
-def _ext_id_of(item: Any) -> str:
-    ext_id = _field(item, "ext_id") or _field(item, "kleinanzeigen_id")
-    if not ext_id:
-        raise ValueError("item hat kein ext_id/kleinanzeigen_id — delete/update unmöglich")
-    return str(ext_id)
 
 
 def _media_urls(media: Any) -> list[str] | None:

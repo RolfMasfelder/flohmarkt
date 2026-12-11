@@ -91,3 +91,29 @@ detailliertere Begründung in `docs/arc42.md`.
   - Kein `from django.utils import deprecation` — `RemovedInDjango*`-Warnings
     werden gefixt.
   - `pytest-django >=4.11`.
+
+---
+
+## ADR-02: Adapter-Payload-Vertrag — ArtikelPayload (TypedDict) + Mapper + Payload-Protokoll
+**Datum:** 2026-12-11 · **Status:** akzeptiert (Rolf: "Kombination 2+3") · **Schulden:** A1
+
+### Entscheidung
+1. **`ArtikelPayload` = TypedDict** in `core/adapters/base.py` — der Vertrag,
+   den Adapter von create/update bekommen:
+   `title`, `description`, `price`, `category`, `location`, `sku` (alle required),
+   `ext_id`, `media` (not_required). Kein `Any`/getattr mehr in Adaptern.
+2. **Mapper `artikel_payload(artikel)`** in `core/adapters/mapping.py` —
+  Einziger Ort, der Artikel→Payload übersetzt. Adapter bleiben plattformblind.
+3. **Protokoll-Typing:** `adapter_registry.BaseAdapter.create/update` nimmt
+   `ArtikelPayload` statt `Any`.
+
+### Begründung
+- Adapter wurden gegen eine Annahme gebaut ("Artikel-Model existiert noch nicht")
+  → getattr/Any-Rand. TypedDict macht den Vertrag explizit, testbar, ohne
+  Kopplung an das Django-Model (minimale Kopplung, wie von Rolf gewünscht).
+- Ein Mapper statt Adapter-eigener getattr-Helfer → eine Wahrheit pro Feld.
+
+### Konsequenzen
+- `_field()`/`_ext_id_of()` fallen weg; delete braucht keine Payload mehr (ext_id explizit).
+- Payloads müssen vor create/update vollständig sein — Fehler werden früh (Mapper).
+- Weitere Adapter (eBay) implementieren gegen denselben Vertrag.

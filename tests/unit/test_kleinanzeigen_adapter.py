@@ -13,12 +13,11 @@ import pytest
 
 from project.adapters.kleinanzeigen import (
     KleinanzeigenAdapter,
-    _ext_id_of,
-    _field,
     _listing_to_dict,
     _media_urls,
 )
 from project.core import adapter_registry
+from project.core.adapters.base import ArtikelPayload
 
 
 class _FakeApi:
@@ -57,22 +56,6 @@ def adapter(fake_api: _FakeApi, tmp_path: Any) -> KleinanzeigenAdapter:
 
 
 class TestHelpers:
-    def test_field_dict(self):
-        assert _field({"title": "x"}, "title") == "x"
-        assert _field({}, "missing", default="d") == "d"
-
-    def test_field_object(self):
-        class Item:
-            title = "y"
-
-        assert _field(Item(), "title") == "y"
-
-    def test_ext_id_of(self):
-        assert _ext_id_of({"ext_id": 42}) == "42"
-        assert _ext_id_of({"kleinanzeigen_id": "7"}) == "7"
-        with pytest.raises(ValueError):
-            _ext_id_of({})
-
     def test_media_urls(self):
         assert _media_urls(None) is None
         assert _media_urls("https://x/1.jpg") == ["https://x/1.jpg"]
@@ -146,29 +129,31 @@ class TestKleinanzeigenAdapter:
 
     def test_update_loescht_und_postet_neu(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
         fake_api.post_ad.return_value = "neu-1"
-        item = {
-            "ext_id": "alt-99",
+        payload: ArtikelPayload = {
             "title": "T",
             "description": "D",
-            "category_id": "203",
-            "location_id": "loc",
             "price": 5.0,
+            "category": "",
+            "location": "",
+            "sku": "",
+            "ext_id": "alt-99",
         }
-        new_id = adapter.update(item, None)
+        new_id = adapter.update(payload)
         fake_api.delete_ad.assert_called_once_with("alt-99")
         fake_api.post_ad.assert_called_once()
         assert new_id == "neu-1"
 
     def test_create_returns_ext_id(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
         fake_api.post_ad.return_value = "999"
-        item = {
+        payload: ArtikelPayload = {
             "title": "T",
             "description": "D",
-            "category_id": "203",
-            "location_id": "loc",
             "price": 5.0,
+            "category": "",
+            "location": "",
+            "sku": "",
         }
-        ext = adapter.create(item, None)
+        ext = adapter.create(payload)
         assert ext == "999"
         fake_api.post_ad.assert_called_once()
 
@@ -177,8 +162,16 @@ class TestKleinanzeigenAdapter:
         fake_api.delete_ad.assert_called_once_with("42")
 
     def test_update_without_ext_id_raises(self, adapter: KleinanzeigenAdapter):
+        payload: ArtikelPayload = {
+            "title": "T",
+            "description": "D",
+            "price": 1.0,
+            "category": "",
+            "location": "",
+            "sku": "",
+        }
         with pytest.raises(ValueError):
-            adapter.update({}, None)
+            adapter.update(payload)
 
     def test_sync_status(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
         ad = MagicMock()
