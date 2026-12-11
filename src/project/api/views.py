@@ -265,7 +265,9 @@ class JobListAnstellenView(JobBaseView):
                 if not created:
                     raise Conflict("Diese Idempotenz-Schlüssel ist bereits vergeben.")
             else:
-                job = Job.objects.create(aufgabe=data["aufgabe"], artikel=artikel, status=JobStatus.WARTEND)
+                job = Job.objects.create(
+                    aufgabe=data["aufgabe"], artikel=artikel, status=JobStatus.WARTEND
+                )
         return Response(
             {"count": 1, "results": [V1JobSerializer(job).data]},
             status=201,
