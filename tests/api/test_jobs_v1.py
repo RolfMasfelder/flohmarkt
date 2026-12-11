@@ -129,6 +129,17 @@ def test_anstellen_idempotenz_kollision_gibt_409(client, artikel):
     assert Job.objects.filter(idempotenz_schluessel=schlüssel).count() == 1
 
 
+def test_anstellen_schluessellose_jobs_kollidieren_nicht(client, artikel):
+    # Regression: get_or_create(idempotenz_schluessel=None) matcht jede
+    # bestehende NULL-Zeile → vorher flog der zweite POST zu Unrecht mit 409.
+    r1 = client.post(_JOBS, {"aufgabe": "promote", "artikel_sku": artikel.sku}, format="json")
+    r2 = client.post(_JOBS, {"aufgabe": "promote", "artikel_sku": artikel.sku}, format="json")
+    assert r1.status_code == 201, r1.content
+    assert r2.status_code == 201, r2.content
+    assert r1.json()["results"][0]["job_id"] != r2.json()["results"][0]["job_id"]
+    assert Job.objects.filter(idempotenz_schluessel__isnull=True).count() == 2
+
+
 # ---------------------------------------------------------------------------
 # GET /api/v1/jobs/ — Warteschlange (+ status-Filter, lazy-Lease-Sauberung)
 # ---------------------------------------------------------------------------
