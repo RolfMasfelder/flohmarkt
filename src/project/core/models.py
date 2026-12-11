@@ -403,6 +403,13 @@ class Job(models.Model):
     ``vollzogen`` | ``fehlgeschlagen`` | ``zurückgezogen``.
     Abgelaufene Leases (``ablauf_zeit`` < jetzt ∧ ``angemeldet``) werden
     lazy beim nächsten GET/claim auf ``wartend`` zurückgesetzt.
+
+    A7 / KANDIDAT FÜR AUSSORDELUNG: Diese Job-Modelle (und ihr Freitext-
+    ``JobPost.plattform`` ohne FK) sind Annahme "Flohmarkt = auch Social-
+    Media-Posting". Nach Rolf-Entscheidung 2026-12-11 gehört das Fachliche
+    in das Schwester-Projekt ``~/workspace/socialmedia`` (siehe
+    docs/SCHULDEN.md). Hier bewusst belassen (Stand: offen), bevor
+    ausgereist oder eingefroren wird — nicht weiter ausbauen.
     """
 
     aufgabe = models.CharField(max_length=20, choices=JobAufgabe.choices)
@@ -456,6 +463,11 @@ class JobPost(models.Model):
 
     ``plattform``/``account_handle``/``post_id``/``url`` werden vom
     socialmedia-Client per PATCH gemeldet; flohmarkt persistiert sie.
+
+    A7 / KANDIDAT FÜR AUSSORDELUNG: ``plattform`` ist Freitext (kein FK
+    auf ``Plattform``) — die Plattform-Wahrheit lebt in ``core.Plattform``
+    und wäre bei Auszug nach ``~/workspace/socialmedia`` dort zu verknüpfen.
+    siehe docs/SCHULDEN.md (A7), Entscheidung ausstehend.
     """
 
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="posts")
