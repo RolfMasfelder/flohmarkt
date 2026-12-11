@@ -57,7 +57,7 @@ class JobInline(admin.TabularInline):
 
 @admin.register(Artikel)
 class ArtikelAdmin(admin.ModelAdmin):
-    list_display = ["sku", "titel", "ort", "preis", "zustand", "verkauft", "rest_verfügbar", "created_at"]
+    list_display = ["sku", "titel", "ort", "preis", "zustand", "verkauft", "anzahl_verfügbar", "created_at"]
     list_filter = ["zustand", "verkauft", "kategorie"]
     search_fields = ["sku", "titel", "beschreibung", "ort"]
     inlines = [BildInline, PlatformStatusInline, JobInline]
@@ -72,7 +72,6 @@ class ArtikelAdmin(admin.ModelAdmin):
         "preis",
         "pp_option",
         "anzahl_verfügbar",
-        "anzahl_verkauft",
         "verkauft",
     ]
     date_hierarchy = "created_at"

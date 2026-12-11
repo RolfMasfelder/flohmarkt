@@ -48,7 +48,7 @@ def test_seed_basics_idempotent(db):
 def test_artikel_lebenszyklus_e2e(api_client, default_pp, plat_kleinanzeigen):
     """Create → Read → abgeleitete Felder → Plattformstatus → Read.
 
-    Glatte Fahrt über die API inkl. der Read-Only-Felder ``rest_verfügbar``
+    Glatte Fahrt über die API inkl. der Mengfeld ``anzahl_verfügbar``
     und ``pp_bezeichnung``, die der Serializer aus dem Modell ableitet.
     """
     # -- Create -------------------------------------------------------------
@@ -70,7 +70,7 @@ def test_artikel_lebenszyklus_e2e(api_client, default_pp, plat_kleinanzeigen):
     # -- Read (Detail) mit abgeleiteten Feldern ------------------------------
     detail = api_client.get(f"/api/artikel/{artikel_id}/").json()
     assert detail["titel"] == "E2E-Test-Artikel"
-    assert detail["rest_verfügbar"] == 2
+    assert detail["anzahl_verfügbar"] == 2
     assert detail["verkauft"] is False
     assert detail["pp_bezeichnung"] == "Selbstabholung"
     assert Decimal(str(detail["pp_kosten"])) == Decimal("0.00")

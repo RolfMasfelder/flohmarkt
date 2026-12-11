@@ -117,3 +117,26 @@ detailliertere Begründung in `docs/arc42.md`.
 - `_field()`/`_ext_id_of()` fallen weg; delete braucht keine Payload mehr (ext_id explizit).
 - Payloads müssen vor create/update vollständig sein — Fehler werden früh (Mapper).
 - Weitere Adapter (eBay) implementieren gegen denselben Vertrag.
+
+## ADR-07 · Datenmodell-Aufräumen: Override-Stubs raus, PPOption-Default constrained, Mengenangabe geschlichtet, Type-Basis konfigurierbar
+**Datum:** 2026-12-11 · **Status:** akzeptiert (Rolf-Entscheidungen) · **Schulden:** A2, A3, A4, A5, A6
+
+### Entscheidung
+- **A2:** `preis_override`/`pp_override`-Stub + No-Op-`effective_preis` entfernt —
+  Override-Semantik wird erst realisiert, wenn ein Bedarf existiert (ADR-01-Expansion-Pfad bleibt dokumentarisch offen).
+- **A3:** Invariante „genau eine Default-PPOption (0,00 € = Selbstabholung)" jetzt
+  DB-erzwingen via `UniqueConstraint(fields=["is_default"], condition=Q(is_default=True))`.
+  Pflege der Defaults passiert manuell; kein „Scope"-Konzept (bew verworfen als überflüssig).
+- **A4:** `Artikel.ort` bleibt Freitext; Mapping Ort→Kleinanzeigen-`location_id`
+  ist bewusst **Env-only** (`KLEINANZEIGEN_LOCATION_ID=4944` = Andernach in `.env`).
+  Kein Ort-Modell, solange eine Region/Deployment genügt.
+- **A5:** `anzahl_verkauft` entfernt — Mengenangabe geschlichtet auf
+  **`anzahl_verfügbar`** (einzige Wahrheit; 0 = verkauft). `rest_verfügbar`-Property
+  entfällt; Q5-Status ableiten aus `verkauft`-Flag ODER `anzahl_verfügbar == 0`.
+  Verkauf wird manuell gepflegt (keine Buchhaltungs-Azoren im Datenmodell).
+- **A6:** Type-Basis für Problem-Details konfigurierbar: `FLOHMARKT_TYPE_BASE`
+  (Settings + `.env.example`); Fallback ohne Setzung: Host der Anfrage bzw. `http://localhost/`.
+
+### Konsequenzen
+- Migration 0005 (RemoveField anzahl_verkauft + help_text-Änderung).
+- API-Serializer/Filter/Tests umgestellt; 131 passed, 92% lokal.

@@ -98,7 +98,6 @@ class ArtikelSerializer(serializers.ModelSerializer):
     plattformstatus = PlatformStatusSerializer(source="plattformstatus_set", many=True, read_only=True)
 
     # Abgeleitete Felder — explizit deklariert (ModelSerializer kennt sie nicht)
-    rest_verfügbar = serializers.IntegerField(read_only=True)
     pp_bezeichnung = serializers.SerializerMethodField()
     pp_kosten = serializers.SerializerMethodField()
     kategorie_name = serializers.SerializerMethodField()
@@ -117,8 +116,6 @@ class ArtikelSerializer(serializers.ModelSerializer):
             "pp_bezeichnung",
             "pp_kosten",
             "anzahl_verfügbar",
-            "anzahl_verkauft",
-            "rest_verfügbar",
             "verkauft",
             "images",
             "plattformstatus",
@@ -126,8 +123,6 @@ class ArtikelSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = [
-            "rest_verfügbar",
-            "anzahl_verkauft",
             "verkauft",
             "created_at",
             "updated_at",
@@ -160,7 +155,6 @@ class ArtikelInputSerializer(serializers.ModelSerializer):
             "preis",
             "pp_option",
             "anzahl_verfügbar",
-            "anzahl_verkauft",
             "verkauft",
         ]
         read_only_fields = ["id"]
@@ -231,7 +225,7 @@ def _bild_content_type(bild) -> str | None:
 
 def _status_abgeleitet(artikel: Artikel) -> str:
     """Q5: ``verkauft`` bei Hand-Flag ODER rest=0, sonst ``verfuegbar``."""
-    if artikel.verkauft or artikel.rest_verfügbar <= 0:
+    if artikel.verkauft or artikel.anzahl_verfügbar <= 0:
         return "verkauft"
     return "verfuegbar"
 

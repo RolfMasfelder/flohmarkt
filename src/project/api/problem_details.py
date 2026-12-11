@@ -34,6 +34,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.conf import settings as django_settings
 from rest_framework import exceptions
 from rest_framework.request import Request
 
@@ -55,13 +56,21 @@ _STATUS_TITEL: dict[int, str] = {
 
 
 def _typ_bauen(request: Request | None, fehler_code: str | None) -> str:
-    """Absolutes ``type``-Member (RFC 9457 §3.1: URI-Referenz)."""
-    basis = "https://flohmarkt.local/"
-    if request is not None:
+    """Absolutes ``type``-Member (RFC 9457 §3.1: URI-Referenz).
+
+    Basis: ``settings.FLOHMARKT_TYPE_BASE`` (Env, A6 2026-12-11) — nie
+    deploymentspezifisch hartcodiert. Ohne Konfiguration: Host der Anfrage.
+    """
+    configured = getattr(django_settings, "FLOHMARKT_TYPE_BASE", "")
+    if configured:
+        basis = str(configured).rstrip("/") + "/"
+    elif request is not None:
         try:
             basis = request.build_absolute_uri("/")
         except Exception:  # pragma: no cover — RequestFactory-Edge
             basis = "http://localhost/"
+    else:
+        basis = "http://localhost/"
     return (
         f"{basis.rstrip('/')}/api/errors/{fehler_code}.html"
         if fehler_code

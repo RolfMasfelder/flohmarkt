@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 from django.db import IntegrityError
 
-from project.core.models import Bild, BildSource, BildSymbol, PlatformStatus
+from project.core.models import Artikel, Bild, BildSource, BildSymbol, PlatformStatus
 
 pytestmark = pytest.mark.django_db
 
@@ -17,14 +17,15 @@ def test_artikel_hat_default_pp_option(artikel, default_pp):
     assert artikel.pp_kosten == Decimal("0.00")
 
 
-def test_rest_verfügbar_initial(artikel):
-    assert artikel.rest_verfügbar == 3
+def test_anzahl_verfuegbar_default(artikel):
+    assert artikel.anzahl_verfügbar == 3
 
 
-def test_rest_verfügbar_nach_verkauf(artikel):
-    artikel.anzahl_verkauft = 1
-    artikel.save()
-    assert artikel.rest_verfügbar == 2
+def test_anzahl_verfuegbar_auf_null_verkaeuft(artikel):
+    """Einzige Mengenangabe: Anzahl 0 = verkauft (manuell gepflegt)."""
+    Artikel.objects.filter(pk=artikel.pk).update(anzahl_verfügbar=0)
+    artikel.refresh_from_db()
+    assert artikel.anzahl_verfügbar == 0
 
 
 def test_symbol_bild_mit_bezug(artikel):
