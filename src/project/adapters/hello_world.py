@@ -11,7 +11,7 @@ Registrierung via ``@register``-Decorator in ``adapter_registry``.
 from typing import Any
 
 from project.core import adapter_registry
-from project.core.adapters.base import BaseAdapter
+from project.core.adapters.base import ArtikelPayload, BaseAdapter
 
 
 class HelloWorldAdapter(BaseAdapter):
@@ -27,12 +27,13 @@ class HelloWorldAdapter(BaseAdapter):
         super().__init__(config)
         self.calls: list[tuple[str, Any]] = []  # (methode, args) für Tests
 
-    def create(self, item, media) -> str:
-        self.calls.append(("create", {"item": item, "media": media}))
-        return f"echo-{item.id if hasattr(item, 'id') else 'unknown'}"
+    def create(self, payload: ArtikelPayload) -> str:
+        self.calls.append(("create", {"payload": payload}))
+        return f"echo-{payload.get('ext_id') or payload['title'] or 'unknown'}"
 
-    def update(self, item, media) -> None:
-        self.calls.append(("update", {"item": item, "media": media}))
+    def update(self, payload: ArtikelPayload) -> str:
+        self.calls.append(("update", {"payload": payload}))
+        return f"echo-{payload.get('ext_id') or 'unknown'}"
 
     def delete(self, ext_id: str) -> None:
         self.calls.append(("delete", {"ext_id": ext_id}))

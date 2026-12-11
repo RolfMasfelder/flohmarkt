@@ -30,24 +30,37 @@ class TestHelloWorldAdapter:
     """Hello-World-Adapter als Referenz-Implementierung."""
 
     def test_create_returns_echo_id(self):
-        """create() gibt eine Echo-ID zurück."""
+        """create() gibt eine Echo-ID zurück (ADR-02: Payload-Vertrag)."""
         adapter = HelloWorldAdapter({})
-
-        class DummyItem:
-            id = 42
-
-        result = adapter.create(DummyItem(), media=[])
-        assert result == "echo-42"
+        payload = {
+            "title": "Teller",
+            "description": "D",
+            "price": 5.0,
+            "category": "",
+            "location": "",
+            "sku": "",
+        }
+        result = adapter.create(payload)
+        assert result == "echo-Teller"
 
     def test_update_speicherte_aufrufe(self):
         """update() wird in self.calls dokumentiert."""
         adapter = HelloWorldAdapter({})
-        adapter.update(item="x", media=["/path/to/img.jpg"])
+        payload = {
+            "title": "x",
+            "description": "",
+            "price": 0.0,
+            "category": "",
+            "location": "",
+            "sku": "",
+            "ext_id": "alt-1",
+        }
+        assert adapter.update(payload) == "echo-alt-1"
 
         assert len(adapter.calls) == 1
         methode, args = adapter.calls[0]
         assert methode == "update"
-        assert args["item"] == "x"
+        assert args["payload"] == payload
 
     def test_delete_ohne_fehler(self):
         """delete() läuft durch (Echo-Verhalten)."""
