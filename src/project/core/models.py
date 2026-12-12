@@ -404,12 +404,12 @@ class Job(models.Model):
     Abgelaufene Leases (``ablauf_zeit`` < jetzt ∧ ``angemeldet``) werden
     lazy beim nächsten GET/claim auf ``wartend`` zurückgesetzt.
 
-    A7 / KANDIDAT FÜR AUSSORDELUNG: Diese Job-Modelle (und ihr Freitext-
-    ``JobPost.plattform`` ohne FK) sind Annahme "Flohmarkt = auch Social-
-    Media-Posting". Nach Rolf-Entscheidung 2026-12-11 gehört das Fachliche
-    in das Schwester-Projekt ``~/workspace/socialmedia`` (siehe
-    docs/SCHULDEN.md). Hier bewusst belassen (Stand: offen), bevor
-    ausgereist oder eingefroren wird — nicht weiter ausbauen.
+    A7 / AUSGELAGERT (2026-12-11, Rolf): Fachliche Heimstatt ist das
+    Schwester-Projekt ``~/workspace/socialmedia`` — dort liegt der
+    Referenz-Export (``src/flohmarkt_export/jobs_models.py``) und der
+    Contract (REQUIREMENTS.md §4). Diese Modelle bleiben hier, solange die
+    Jobs-API v1 ausgeliefert wird; nicht weiter ausbauen. Ablösung, wenn
+    der socialmedia-Worker live geht (docs/SCHULDEN.md A7).
     """
 
     aufgabe = models.CharField(max_length=20, choices=JobAufgabe.choices)
@@ -464,10 +464,9 @@ class JobPost(models.Model):
     ``plattform``/``account_handle``/``post_id``/``url`` werden vom
     socialmedia-Client per PATCH gemeldet; flohmarkt persistiert sie.
 
-    A7 / KANDIDAT FÜR AUSSORDELUNG: ``plattform`` ist Freitext (kein FK
-    auf ``Plattform``) — die Plattform-Wahrheit lebt in ``core.Plattform``
-    und wäre bei Auszug nach ``~/workspace/socialmedia`` dort zu verknüpfen.
-    siehe docs/SCHULDEN.md (A7), Entscheidung ausstehend.
+    A7 / AUSGELAGERT (2026-12-11, Rolf): ``plattform`` ist Freitext
+    (kein FK) — die Plattform-Wahrheit lebt in ``core.Plattform`` und wird
+    hier bewusst nicht dupliziert. Siehe docs/SCHULDEN.md (A7).
     """
 
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="posts")
