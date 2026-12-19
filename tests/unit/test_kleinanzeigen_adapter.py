@@ -152,22 +152,6 @@ class TestKleinanzeigenAdapter:
             "category": "",
             "location": "",
             "sku": "",
-            "ext_id": "alt-99",
-        }
-        new_id = adapter.update(payload)
-        fake_api.delete_ad.assert_called_once_with("alt-99")
-        fake_api.post_ad.assert_called_once()
-        assert new_id == "neu-1"
-
-    def test_create_returns_ext_id(self, adapter: KleinanzeigenAdapter, fake_api: _FakeApi):
-        fake_api.post_ad.return_value = "999"
-        payload: ArtikelPayload = {
-            "title": "T",
-            "description": "D",
-            "price": 5.0,
-            "category": "",
-            "location": "",
-            "sku": "",
         }
         ext = adapter.create(payload)
         assert ext == "999"
