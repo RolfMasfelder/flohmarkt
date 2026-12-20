@@ -9,7 +9,7 @@
 #   → main nach dev zurückholen
 #
 # Dieses Workflow requested Auto-Merge für jede PR mit head=dev → main.
-# Merge-Method: squash (main bekommt 1 Commit pro Dev-Stand).
+# Merge-Method: merge (Rolf Option C seit 2026-12-20: Squash in Repo-Settings deaktiviert).
 
 name: automerge-main
 
@@ -39,4 +39,4 @@ jobs:
         uses: peter-evans/enable-pull-request-automerge@v3
         with:
           pull-request-number: ${{ github.event.pull_request.number }}
-          merge-method: squash
+          merge-method: merge

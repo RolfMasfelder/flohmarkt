@@ -38,5 +38,5 @@ jobs:
         uses: peter-evans/enable-pull-request-automerge@v3
         with:
           pull-request-number: ${{ github.event.pull_request.number }}
-          # squash -> sauberer 1-Commit pro Bump auf main.
-          merge-method: squash
+          # merge (kein squash) — Rolf Option C seit 2026-12-20.
+          merge-method: merge
