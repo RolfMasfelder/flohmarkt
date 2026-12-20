@@ -88,3 +88,4 @@ chat_*.md
 staticfiles/
 db_test.sqlite3
 media/
+git_foreach.sh
