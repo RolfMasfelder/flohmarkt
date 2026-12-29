@@ -58,6 +58,7 @@ def test_adapter_registry_cached_instanzen():
         adapter_registry._registry.update(vorbestand)
         adapter_registry.cache_info()
         from project.core.adapter_registry import _get_cached
+
         _get_cached.cache_clear()
 
 
