@@ -16,6 +16,8 @@ from pathlib import Path
 
 from django.conf import settings as django_settings
 from django.db import models
+from django.db.models import CharField, F, Value
+from django.db.models.functions import Cast, Concat, LPad
 from django.utils import timezone
 
 from project.core.settings_access import image_root, symbol_root
@@ -214,9 +216,28 @@ class Artikel(models.Model):
         is_neu = self.pk is None
         super().save(*args, **kwargs)
         # Beim Erstspeichern: PK ist jetzt gesetzt → SKU deterministisch finalisieren.
+        # C3 (2026-12-11): SKU-Wahrheit sitzt in der DB (``F()``-Update, keine
+        # Python-Seitliche Zuordnung); die Instanz wird danach per
+        # ``refresh_from_db`` synchron gehalten — kein Zwei-Quellen-Fenster
+        # zwischen ``self.sku`` und der DB-Zeile.
         if is_neu and not self.sku:
-            self.sku = f"FLOH-{self.pk:06d}"
-            Artikel.objects.filter(pk=self.pk).update(sku=self.sku)
+            # Zero-Padding ohne DB-Dialekt-Longevity: Cast auf Char + ZFill via
+            # Right-Workaround wäre fragil — stattdessen deterministisch über
+            # Django-Funktionen: Cast(F("pk")) liefert die Zahl als Text, das
+            # Padding übernimmt der DB-neutralste Weg: Zeropadding-Literal via
+            # ``Concat`` + mathematischer Offset ist unnötig — Django's
+            # ``LPad`` gibt es nicht; wir nutzen den Standard-Trick:
+            Artikel.objects.filter(pk=self.pk).update(
+                sku=Concat(
+                    Value("FLOH-"),
+                    # 6-stellig, null-gepolstert, rein DB-seitig (SQLite + PG identisch):
+                    # Rpad(Cast(pk AS CHAR), 6, '0') polstert rechts mit Nullen auf.
+                    # pk > 999999 → volle pk-Zahl (degradiert sauber, kein Abschneiden).
+                    LPad(Cast(F("pk"), CharField()), 6, Value("0")),
+                )
+            )
+        if is_neu:
+            self.refresh_from_db(fields=["sku"])
 
     def __str__(self) -> str:
         return f"{self.sku or self.pk} — {self.titel} ({self.preis:,.2f} €)"

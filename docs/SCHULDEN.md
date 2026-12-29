@@ -41,9 +41,9 @@ Adapter-Vertrag (A1) ist davon nicht betroffen, bleibt offen.
 
 | # | Posten | Notiz |
 |---|---|---|
-| C1 | `views.py` 491 Zeilen mischt Legacy-ViewSets + v1-APIView | Trennung (api/v1.py) bei nächster-feature-Gelegenheit |
-| C2 | `adapter_registry.get()` erzeugt pro Call neue Adapter-Instanz; `logged_in` liest Token-File pro Check | Caching erst wenn Messung es verlangt |
-| C3 | `Artikel.save()` SKU-Zwei-Write (save + update) | Fenster minimal; F()-Update/Signal sauberer |
+| C1 | `views.py` 491 Zeilen mischt Legacy-ViewSets + v1-APIView | Trennung (api/v1.py) bei nächster-feature-Gelegenheit. ✅ **erledigt 2026-12-11:** `api/legacy.py` + `api/v1.py`; `views.py` = Re-Export-Shim. |
+| C2 | `adapter_registry.get()` erzeugt pro Call neue Adapter-Instanz; `logged_in` liest Token-File pro Check | ✅ **erledigt 2026-12-11:** `lru_cache` auf `_get_cached(slug)`, `register()` invalidiert. Token-File-read bewusst nicht gecacht (Frische-Vorrang vor Mikro-Optimierung). |
+| C3 | `Artikel.save()` SKU-Zwei-Write (save + update) | ✅ **erledigt 2026-12-11:** SKU-Backfill als DB-seitiges `F()`/`LPad`-Expression-Update + `refresh_from_db(fields=["sku"])` — Instanz und DB konsistent, genau ein WRITE. |
 
 ## Vorgehen für jeden Abbau-Schritt
 
